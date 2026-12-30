@@ -186,7 +186,12 @@ autoSendInterval: 5,
         partnerPokeCustomSoundUrl: '',
         soundVolume: 0.15,
         bottomCollapseMode: false,
-        emojiMixEnabled: true
+        emojiMixEnabled: true,
+        burstReplyMin: 1,
+        burstReplyMax: 3,
+        combineCardEnabled: false,
+        combineCardMin: 2,
+        combineCardMax: 4
             };
         }
 
@@ -866,7 +871,8 @@ function manageAutoSendTimer() {
                 '#typing-indicator-toggle': 'typingIndicatorEnabled',
                 '#read-no-reply-toggle': 'allowReadNoReply',
                 '#emoji-mix-toggle': 'emojiMixEnabled',
-                '#auto-send-toggle': 'autoSendEnabled'
+                '#auto-send-toggle': 'autoSendEnabled',
+                '#combine-card-toggle': 'combineCardEnabled'
             };
             for (const [sel, prop] of Object.entries(_pillSyncMap)) {
                 const el = document.querySelector(sel);
@@ -1639,7 +1645,9 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                 return;
             }
 
-            const replyCount = Math.random() < 0.75 ? 1: (Math.random() < 0.95 ? 2: 3);
+            const burstMin = Math.max(1, parseInt(settings.burstReplyMin, 10) || 1);
+            const burstMax = Math.max(burstMin, parseInt(settings.burstReplyMax, 10) || 3);
+            const replyCount = burstMin + Math.floor(Math.random() * (burstMax - burstMin + 1));
             if (!customReplies || customReplies.length === 0) {
                 showNotification('回复库为空，请先到「自定义回复」中添加内容', 'info', 3500);
                 return;
@@ -1677,11 +1685,27 @@ if (partnerPersonas && partnerPersonas.length > 0 && Math.random() < 0.3) {
                     const replyPool = replyPoolOnce;
                     // 被屏蔽或无效项直接换下一个，尽量保证每次都产出可用回复
                     let replyText = '';
-                    for (let t = 0; t < 6; t++) {
-                        const picked = replyPool[Math.floor(Math.random() * replyPool.length)];
-                        if (picked && String(picked).trim()) {
-                            replyText = String(picked).trim();
-                            break;
+                    const shouldCombine = !!settings.combineCardEnabled && Math.random() < 0.5;
+                    if (shouldCombine) {
+                        const cMin = Math.max(1, parseInt(settings.combineCardMin, 10) || 2);
+                        const cMax = Math.max(cMin, parseInt(settings.combineCardMax, 10) || 4);
+                        const pickCount = cMin + Math.floor(Math.random() * (cMax - cMin + 1));
+                        const pickedCards = [];
+                        for (let c = 0; c < pickCount; c++) {
+                            const p = replyPool[Math.floor(Math.random() * replyPool.length)];
+                            if (p && String(p).trim()) pickedCards.push(String(p).trim());
+                        }
+                        if (pickedCards.length > 0) {
+                            replyText = pickedCards.join('\n');
+                        }
+                    }
+                    if (!replyText) {
+                        for (let t = 0; t < 6; t++) {
+                            const picked = replyPool[Math.floor(Math.random() * replyPool.length)];
+                            if (picked && String(picked).trim()) {
+                                replyText = String(picked).trim();
+                                break;
+                            }
                         }
                     }
                     if (!replyText && i === replyCount - 1) {
