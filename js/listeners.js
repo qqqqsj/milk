@@ -434,12 +434,41 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
         '#read-receipts-toggle': { prop: 'readReceiptsEnabled', name: '已读回执' },
         '#typing-indicator-toggle': { prop: 'typingIndicatorEnabled', name: '正在输入' },
         '#read-no-reply-toggle': { prop: 'allowReadNoReply', name: '已读不回' },
-        '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情消息' }
+        '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情消息' },
+        '#combine-card-toggle': { prop: 'combineCardEnabled', name: '拼字卡功能' }
     };
     for (const [selector, { prop }] of Object.entries(toggleSyncMap)) {
         const el = document.querySelector(selector);
         const val = prop === 'emojiMixEnabled' ? (settings[prop] !== false) : !!settings[prop];
         if (el) el.classList.toggle('active', val);
+    }
+    const combineControls = document.getElementById('combine-card-controls');
+    if (combineControls) combineControls.style.display = settings.combineCardEnabled ? 'block' : 'none';
+    const burstMinSlider = document.getElementById('burst-reply-min-slider');
+    const burstMinVal = document.getElementById('burst-reply-min-value');
+    const burstMaxSlider = document.getElementById('burst-reply-max-slider');
+    const burstMaxVal = document.getElementById('burst-reply-max-value');
+    if (burstMinSlider) {
+        burstMinSlider.value = settings.burstReplyMin || 1;
+        if (burstMinVal) burstMinVal.textContent = burstMinSlider.value + '条';
+    }
+    if (burstMaxSlider) {
+        burstMaxSlider.value = settings.burstReplyMax || 3;
+        burstMaxSlider.min = settings.burstReplyMin || 1;
+        if (burstMaxVal) burstMaxVal.textContent = burstMaxSlider.value + '条';
+    }
+    const cardMinSlider = document.getElementById('combine-card-min-slider');
+    const cardMinVal = document.getElementById('combine-card-min-value');
+    const cardMaxSlider = document.getElementById('combine-card-max-slider');
+    const cardMaxVal = document.getElementById('combine-card-max-value');
+    if (cardMinSlider) {
+        cardMinSlider.value = settings.combineCardMin || 2;
+        if (cardMinVal) cardMinVal.textContent = cardMinSlider.value + '张';
+    }
+    if (cardMaxSlider) {
+        cardMaxSlider.value = settings.combineCardMax || 4;
+        cardMaxSlider.min = settings.combineCardMin || 2;
+        if (cardMaxVal) cardMaxVal.textContent = cardMaxSlider.value + '张';
     }
     const svSlider = document.getElementById('sound-volume-slider');
     const svVal = document.getElementById('sound-volume-value');
@@ -1047,6 +1076,80 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
             });
             maxDelaySlider.addEventListener('change', throttledSaveData);
 
+            // 连发设置滑块绑定
+            const bMinSlider = document.getElementById('burst-reply-min-slider');
+            const bMinVal = document.getElementById('burst-reply-min-value');
+            const bMaxSlider = document.getElementById('burst-reply-max-slider');
+            const bMaxVal = document.getElementById('burst-reply-max-value');
+            function updateBurstUI() {
+                if (!bMinSlider || !bMaxSlider) return;
+                const bMin = Math.max(1, parseInt(settings.burstReplyMin, 10) || 1);
+                const bMax = Math.max(bMin, parseInt(settings.burstReplyMax, 10) || 3);
+                settings.burstReplyMin = bMin;
+                settings.burstReplyMax = bMax;
+                bMinSlider.value = bMin;
+                bMaxSlider.value = bMax;
+                bMaxSlider.min = bMin;
+                if (bMinVal) bMinVal.textContent = bMin + '条';
+                if (bMaxVal) bMaxVal.textContent = bMax + '条';
+            }
+            if (bMinSlider && bMaxSlider) {
+                updateBurstUI();
+                bMinSlider.addEventListener('input', (e) => {
+                    settings.burstReplyMin = parseInt(e.target.value, 10);
+                    if (settings.burstReplyMin > settings.burstReplyMax) {
+                        settings.burstReplyMax = settings.burstReplyMin;
+                    }
+                    updateBurstUI();
+                });
+                bMinSlider.addEventListener('change', throttledSaveData);
+                bMaxSlider.addEventListener('input', (e) => {
+                    settings.burstReplyMax = parseInt(e.target.value, 10);
+                    if (settings.burstReplyMax < settings.burstReplyMin) {
+                        settings.burstReplyMin = settings.burstReplyMax;
+                    }
+                    updateBurstUI();
+                });
+                bMaxSlider.addEventListener('change', throttledSaveData);
+            }
+
+            // 拼字卡抽取量滑块绑定
+            const cMinSlider = document.getElementById('combine-card-min-slider');
+            const cMinVal = document.getElementById('combine-card-min-value');
+            const cMaxSlider = document.getElementById('combine-card-max-slider');
+            const cMaxVal = document.getElementById('combine-card-max-value');
+            function updateCombineUI() {
+                if (!cMinSlider || !cMaxSlider) return;
+                const cMin = Math.max(1, parseInt(settings.combineCardMin, 10) || 2);
+                const cMax = Math.max(cMin, parseInt(settings.combineCardMax, 10) || 4);
+                settings.combineCardMin = cMin;
+                settings.combineCardMax = cMax;
+                cMinSlider.value = cMin;
+                cMaxSlider.value = cMax;
+                cMaxSlider.min = cMin;
+                if (cMinVal) cMinVal.textContent = cMin + '张';
+                if (cMaxVal) cMaxVal.textContent = cMax + '张';
+            }
+            if (cMinSlider && cMaxSlider) {
+                updateCombineUI();
+                cMinSlider.addEventListener('input', (e) => {
+                    settings.combineCardMin = parseInt(e.target.value, 10);
+                    if (settings.combineCardMin > settings.combineCardMax) {
+                        settings.combineCardMax = settings.combineCardMin;
+                    }
+                    updateCombineUI();
+                });
+                cMinSlider.addEventListener('change', throttledSaveData);
+                cMaxSlider.addEventListener('input', (e) => {
+                    settings.combineCardMax = parseInt(e.target.value, 10);
+                    if (settings.combineCardMax < settings.combineCardMin) {
+                        settings.combineCardMin = settings.combineCardMax;
+                    }
+                    updateCombineUI();
+                });
+                cMaxSlider.addEventListener('change', throttledSaveData);
+            }
+
             const settingToggles = {
                 '#reply-toggle': {
                     prop: 'replyEnabled', name: '引用回复'
@@ -1060,7 +1163,8 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                 '#typing-indicator-toggle': {
                     prop: 'typingIndicatorEnabled', name: '正在输入'},
                     '#read-no-reply-toggle': { prop: 'allowReadNoReply', name: '已读不回' },
-                    '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情混入消息' }
+                    '#emoji-mix-toggle': { prop: 'emojiMixEnabled', name: '表情混入消息' },
+                    '#combine-card-toggle': { prop: 'combineCardEnabled', name: '拼字卡功能' }
 };
 
             for (const [selector, {
@@ -1078,6 +1182,10 @@ if (_chatSettingsEl) _chatSettingsEl.addEventListener('click', () => {
                     throttledSaveData();
                     updateUI();
                     element.classList.toggle('active', !!settings[prop]);
+                    if (prop === 'combineCardEnabled') {
+                        const controls = document.getElementById('combine-card-controls');
+                        if (controls) controls.style.display = settings[prop] ? 'block' : 'none';
+                    }
                     if (prop !== 'soundEnabled') renderMessages(true);
                     showNotification(`${name}已${settings[prop] ? '开启': '关闭'}`, 'success');
                 });
