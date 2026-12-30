@@ -1109,6 +1109,37 @@
                         </div>
                     </div>
 
+                    <p class="cs-group-label" style="margin-top:4px;">连发与拼字卡</p>
+                    <div class="cs-card">
+                        <div class="cs-slider-row" style="padding:10px 0 6px;">
+                            <span class="cs-slider-label" style="min-width:70px;">最少连发</span>
+                            <input type="range" min="1" max="10" step="1" value="1" class="font-size-slider" id="burst-reply-min-slider">
+                            <span class="cs-slider-val" id="burst-reply-min-value">1条</span>
+                        </div>
+                        <div class="cs-slider-row" style="padding:6px 0 10px;border-bottom:1px solid var(--border-color);">
+                            <span class="cs-slider-label" style="min-width:70px;">最多连发</span>
+                            <input type="range" min="1" max="10" step="1" value="3" class="font-size-slider" id="burst-reply-max-slider">
+                            <span class="cs-slider-val" id="burst-reply-max-value">3条</span>
+                        </div>
+                        <div class="setting-pill-row" id="combine-card-toggle">
+                            <span class="setting-pill-icon"><i class="fas fa-puzzle-piece"></i></span>
+                            <span class="setting-pill-label">拼字卡功能 <span style="font-size:11px;color:var(--text-secondary);font-weight:400;">随机拼合多张字卡发同一条</span></span>
+                            <div class="setting-pill-switch"><div class="setting-pill-knob"></div></div>
+                        </div>
+                        <div id="combine-card-controls" style="display:none;padding-top:4px;">
+                            <div class="cs-slider-row" style="padding:6px 0;">
+                                <span class="cs-slider-label" style="min-width:70px;">最少抽取</span>
+                                <input type="range" min="1" max="10" step="1" value="2" class="font-size-slider" id="combine-card-min-slider">
+                                <span class="cs-slider-val" id="combine-card-min-value">2张</span>
+                            </div>
+                            <div class="cs-slider-row" style="padding:6px 0;">
+                                <span class="cs-slider-label" style="min-width:70px;">最多抽取</span>
+                                <input type="range" min="1" max="10" step="1" value="4" class="font-size-slider" id="combine-card-max-slider">
+                                <span class="cs-slider-val" id="combine-card-max-value">4张</span>
+                            </div>
+                        </div>
+                    </div>
+
                     <p class="cs-group-label" style="margin-top:4px;">时间戳</p>
                     <div class="cs-card">
                         <div class="cs-time-grid" id="time-format-options">
