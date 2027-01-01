@@ -28,7 +28,26 @@
             100% { transform: rotate(360deg); }
         }
 
-</style>
+
+        /* 强制主界面顶部控制栏始终常驻显示，绝不因聊天滚动或沉浸模式隐藏 */
+        .header {
+            position: sticky !important;
+            top: 0 !important;
+            transform: none !important;
+            opacity: 1 !important;
+            display: flex !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+            z-index: 100 !important;
+        }
+        body.immersive-mode .header {
+            transform: none !important;
+            opacity: 1 !important;
+            position: sticky !important;
+            pointer-events: auto !important;
+        }
+
+    </style>
 
     <!-- == 清透毛玻璃美学与统一质感样式 == -->
     <style id="frosted-glass-theme-style">
@@ -2820,11 +2839,12 @@
             const origAddMessage = window.addMessage;
             window.addMessage = function(msg) {
                 if (msg && msg.sender !== 'user' && msg.type !== 'system') {
-                    const dictEnabled = localStorage.getItem('DREAM_DICT_ENABLED') === 'true';
-                    const dictChance = parseInt(localStorage.getItem('DREAM_DICT_CHANCE') || '50', 10) / 100;
+                    // 优化：默认开启（只要不是明确写入 'false'），彻底解决未开启或 null 导致的完全不触发
+                    const dictEnabled = localStorage.getItem('DREAM_DICT_ENABLED') !== 'false';
+                    const dictChance = parseInt(localStorage.getItem('DREAM_DICT_CHANCE') || '75', 10) / 100;
                     
-                    if (dictEnabled && Math.random() < dictChance) {
-                        const sentence = window.generateDictSentence();
+                    if (dictEnabled && Math.random() <= dictChance) {
+                        const sentence = window.generateDictSentence ? window.generateDictSentence() : null;
                         if (sentence) {
                             msg.isDictCombined = true;
                             if (msg.text && String(msg.text).trim()) {
@@ -2839,11 +2859,11 @@
                         msg.isMultiCard = true;
                     }
 
-                    // 情绪词表达判断
-                    const emotionEnabled = localStorage.getItem('DREAM_EMOTION_ENABLED') === 'true';
-                    const emotionChance = parseInt(localStorage.getItem('DREAM_EMOTION_CHANCE') || '60', 10) / 100;
-                    if (emotionEnabled && Math.random() < emotionChance) {
-                        const emotionWord = window.pickRandomEmotion && window.pickRandomEmotion();
+                    // 优化：情绪词卡默认开启，并且概率由保底保障
+                    const emotionEnabled = localStorage.getItem('DREAM_EMOTION_ENABLED') !== 'false';
+                    const emotionChance = parseInt(localStorage.getItem('DREAM_EMOTION_CHANCE') || '85', 10) / 100;
+                    if (emotionEnabled && Math.random() <= emotionChance) {
+                        const emotionWord = window.pickRandomEmotion ? window.pickRandomEmotion() : null;
                         if (emotionWord) {
                             msg.emotionWord = emotionWord;
                         }
@@ -2851,10 +2871,11 @@
 
                     const tags = [];
                     if (msg.isDictCombined) tags.push('<span class="msg-bubble-tag"><i class="fas fa-feather"></i>词典拼词</span>');
-                    if (msg.emotionWord) tags.push('<span class="msg-bubble-tag" style="background:rgba(var(--accent-color-rgb, 120,135,165),0.12);color:var(--text-primary);"><i class="fas fa-heart"></i>' + msg.emotionWord + '</span>');
+                    if (msg.emotionWord) tags.push('<span class="msg-bubble-tag" style="background:rgba(var(--accent-color-rgb, 120,135,165),0.18);color:var(--text-primary);font-weight:600;"><i class="fas fa-heart" style="color:var(--accent-color);"></i>' + msg.emotionWord + '</span>');
                     if (msg.isMultiCard) tags.push('<span class="msg-bubble-tag"><i class="fas fa-layer-group"></i>多字卡回复</span>');
 
-                    if (tags.length > 0) {
+                    // 避免重复叠加
+                    if (tags.length > 0 && (!msg.text || !msg.text.includes('msg-bubble-tags'))) {
                         const footerHtml = '<hr class="msg-bubble-tag-divider"><div class="msg-bubble-tags">' + tags.join('') + '</div>';
                         msg.text = (msg.text || '') + footerHtml;
                     }
@@ -3700,395 +3721,7 @@
     </script>
 
 
-    <!-- == 梦角信箱 模块 == -->
-    <div class="modal" id="mailbox-modal">
-        <div class="modal-content" style="max-height:88vh;display:flex;flex-direction:column;padding-bottom:14px;position:relative;">
-            <div class="modal-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                <div style="display:flex;align-items:center;gap:8px;">
-                    <i class="fas fa-envelope-open-text" style="color:var(--accent-color);"></i>
-                    <span>梦角信箱</span>
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;">
-                    <button class="modal-btn modal-btn-secondary" onclick="window.switchMailboxView('settings')" id="mb-nav-settings-btn" style="padding:4px 8px;font-size:11px;">
-                        <i class="fas fa-sliders-h"></i> 信箱设置
-                    </button>
-                    <button class="modal-btn modal-btn-secondary" onclick="window.switchMailboxView('list')" id="mb-nav-list-btn" style="display:none;padding:4px 8px;font-size:11px;">
-                        <i class="fas fa-inbox"></i> 返回信箱
-                    </button>
-                </div>
-            </div>
-
-            <!-- 视图 1：收件箱列表 -->
-            <div id="mb-view-list" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                    <span style="font-size:12px;color:var(--text-secondary);" id="mb-mail-count">收件箱共 0 封信</span>
-                    <button class="modal-btn modal-btn-secondary" onclick="window.triggerManualLetter()" style="padding:4px 10px;font-size:11px;color:var(--accent-color);">
-                        <i class="fas fa-feather-alt"></i> 让TA现在写一封
-                    </button>
-                </div>
-
-                <div id="mb-letters-container" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;">
-                </div>
-            </div>
-
-            <!-- 视图 2：信箱设置面板 -->
-            <div id="mb-view-settings" style="display:none;flex-direction:column;gap:10px;flex:1;overflow-y:auto;padding-right:2px;">
-                <div class="cs-card" style="padding:12px;">
-                    <div class="setting-pill-row" id="mb-auto-toggle" style="margin-bottom:8px;cursor:pointer;" onclick="window.toggleMbAuto()">
-                        <span class="setting-pill-icon"><i class="fas fa-clock"></i></span>
-                        <span class="setting-pill-label">定期自动投递来信</span>
-                        <div class="setting-pill-switch" id="mb-auto-switch"><div class="setting-pill-knob"></div></div>
-                    </div>
-                    <div class="cs-slider-row" style="padding:5px 0;">
-                        <span class="cs-slider-label" style="min-width:75px;">投信周期</span>
-                        <input type="range" min="1" max="120" step="1" value="10" class="font-size-slider" id="mb-interval-slider" oninput="window.updateMbInterval(this.value)">
-                        <span class="cs-slider-val" id="mb-interval-val">10分钟</span>
-                    </div>
-                </div>
-
-                <p class="cs-group-label" style="margin-top:2px;">信件生成规则</p>
-                <div class="cs-card" style="padding:12px;">
-                    <div class="cs-slider-row" style="padding:5px 0;">
-                        <span class="cs-slider-label" style="min-width:75px;">最少字卡数</span>
-                        <input type="range" min="1" max="10" step="1" value="2" class="font-size-slider" id="mb-cards-min-slider" oninput="window.updateMbCardsMin(this.value)">
-                        <span class="cs-slider-val" id="mb-cards-min-val">2张</span>
-                    </div>
-                    <div class="cs-slider-row" style="padding:5px 0;border-bottom:1px solid var(--border-color);margin-bottom:8px;">
-                        <span class="cs-slider-label" style="min-width:75px;">最多字卡数</span>
-                        <input type="range" min="1" max="15" step="1" value="6" class="font-size-slider" id="mb-cards-max-slider" oninput="window.updateMbCardsMax(this.value)">
-                        <span class="cs-slider-val" id="mb-cards-max-val">6张</span>
-                    </div>
-                    <div class="setting-pill-row" id="mb-use-sentence-toggle" style="margin-bottom:8px;cursor:pointer;" onclick="window.toggleMbUseSentence()">
-                        <span class="setting-pill-icon"><i class="fas fa-magic"></i></span>
-                        <span class="setting-pill-label">允许信中穿插自由造句</span>
-                        <div class="setting-pill-switch" id="mb-sentence-switch"><div class="setting-pill-knob"></div></div>
-                    </div>
-                    <div class="setting-pill-row" id="mb-use-sticker-toggle" style="cursor:pointer;" onclick="window.toggleMbUseSticker()">
-                        <span class="setting-pill-icon"><i class="fas fa-image"></i></span>
-                        <span class="setting-pill-label">允许随信附带表情包</span>
-                        <div class="setting-pill-switch" id="mb-sticker-switch"><div class="setting-pill-knob"></div></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 视图 3：读信窗口 -->
-            <div id="mb-view-read" style="display:none;flex-direction:column;flex:1;overflow-y:auto;background:linear-gradient(to bottom, var(--primary-bg), var(--secondary-bg));border:1px solid var(--border-color);border-radius:14px;padding:16px;">
-                <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--border-color);padding-bottom:10px;margin-bottom:12px;">
-                    <div>
-                        <div style="font-weight:700;font-size:14px;color:var(--text-primary);" id="mb-read-title">信件</div>
-                        <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;" id="mb-read-time">时间</div>
-                    </div>
-                    <div style="font-size:11px;color:var(--accent-color);background:rgba(var(--accent-color-rgb),0.12);padding:3px 8px;border-radius:99px;" id="mb-read-sender">梦角来信</div>
-                </div>
-                <div style="font-size:13px;line-height:1.8;color:var(--text-primary);white-space:pre-wrap;flex:1;" id="mb-read-content">
-                </div>
-                <div id="mb-read-sticker-container" style="margin-top:12px;text-align:center;display:none;">
-                    <img id="mb-read-sticker-img" src="" style="max-width:120px;max-height:120px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1);">
-                </div>
-            </div>
-
-            <div class="modal-buttons" style="margin-top:12px;display:flex;justify-content:space-between;">
-                <button class="modal-btn modal-btn-secondary" onclick="hideModal(document.getElementById('mailbox-modal'))">
-                    关闭
-                </button>
-                <button class="modal-btn modal-btn-primary" id="mb-bottom-action-btn" onclick="hideModal(document.getElementById('mailbox-modal'))">
-                    知道了
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 信箱核心业务逻辑 -->
-    <script id="mailbox-system-script">
-    (function(){
-        const STORAGE_KEY = 'DREAM_MAILBOX_LETTERS';
-        let currentView = 'list';
-        let mailTimer = null;
-
-        function getLetters() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) return JSON.parse(raw);
-            } catch(e) {}
-            return [];
-        }
-
-        function saveLetters(list) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-            } catch(e) {}
-            updateUnreadBadge();
-        }
-
-        function updateUnreadBadge() {
-            const list = getLetters();
-            const hasUnread = list.some(l => !l.read);
-            const dot = document.getElementById('mailbox-unread-dot');
-            if (dot) dot.style.display = hasUnread ? 'block' : 'none';
-        }
-
-        window.openMailboxModal = function() {
-            const modal = document.getElementById('mailbox-modal');
-            if (typeof showModal === 'function') showModal(modal);
-            window.switchMailboxView('list');
-        };
-
-        window.switchMailboxView = function(view, letterIndex) {
-            currentView = view;
-            const viewList = document.getElementById('mb-view-list');
-            const viewSettings = document.getElementById('mb-view-settings');
-            const viewRead = document.getElementById('mb-view-read');
-            const navSettingsBtn = document.getElementById('mb-nav-settings-btn');
-            const navListBtn = document.getElementById('mb-nav-list-btn');
-
-            if (view === 'list') {
-                viewList.style.display = 'flex';
-                viewSettings.style.display = 'none';
-                viewRead.style.display = 'none';
-                navSettingsBtn.style.display = 'block';
-                navListBtn.style.display = 'none';
-                window.renderMailboxList();
-            } else if (view === 'settings') {
-                viewList.style.display = 'none';
-                viewSettings.style.display = 'flex';
-                viewRead.style.display = 'none';
-                navSettingsBtn.style.display = 'none';
-                navListBtn.style.display = 'block';
-                window.renderMailboxSettings();
-            } else if (view === 'read') {
-                viewList.style.display = 'none';
-                viewSettings.style.display = 'none';
-                viewRead.style.display = 'flex';
-                navSettingsBtn.style.display = 'none';
-                navListBtn.style.display = 'block';
-                window.renderReadLetter(letterIndex);
-            }
-        };
-
-        window.renderMailboxList = function() {
-            const list = getLetters();
-            const countLabel = document.getElementById('mb-mail-count');
-            if (countLabel) countLabel.textContent = `收件箱共 ${list.length} 封信`;
-
-            const container = document.getElementById('mb-letters-container');
-            if (!container) return;
-
-            if (list.length === 0) {
-                container.innerHTML = '<div style="text-align:center;color:var(--text-secondary);font-size:12px;padding:35px 0;">信箱空空如也，梦角正在构思给你写信呢...</div>';
-                return;
-            }
-
-            container.innerHTML = list.map((item, idx) => `
-                <div onclick="window.switchMailboxView('read', ${idx})" style="background:var(--secondary-bg);border:1px solid ${item.read ? 'var(--border-color)' : 'var(--accent-color)'};border-radius:12px;padding:10px 12px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:space-between;transition:transform 0.15s;">
-                    <div style="flex:1;overflow:hidden;margin-right:10px;">
-                        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
-                            ${!item.read ? '<span style="width:6px;height:6px;background:#ff4757;border-radius:50%;"></span>' : ''}
-                            <span style="font-size:12px;font-weight:700;color:var(--text-primary);">${item.title}</span>
-                            ${item.hasSticker ? '<i class="fas fa-paperclip" style="font-size:10px;color:var(--accent-color);" title="附带表情"></i>' : ''}
-                        </div>
-                        <div style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.preview}</div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        <span style="font-size:10px;color:var(--text-secondary);">${item.timeStr}</span>
-                        <i class="fas fa-trash-alt" style="color:var(--text-secondary);font-size:11px;padding:4px;" onclick="event.stopPropagation();window.deleteLetter(${idx})"></i>
-                    </div>
-                </div>
-            `).join('');
-        };
-
-        window.renderReadLetter = function(idx) {
-            const list = getLetters();
-            const letter = list[idx];
-            if (!letter) return;
-
-            letter.read = true;
-            saveLetters(list);
-
-            document.getElementById('mb-read-title').textContent = letter.title;
-            document.getElementById('mb-read-time').textContent = letter.timeStr;
-            document.getElementById('mb-read-sender').textContent = letter.sender || ((window.settings && window.settings.partnerName) || '梦角');
-            document.getElementById('mb-read-content').textContent = letter.content;
-
-            const stickerWrap = document.getElementById('mb-read-sticker-container');
-            const stickerImg = document.getElementById('mb-read-sticker-img');
-            if (letter.stickerUrl) {
-                stickerImg.src = letter.stickerUrl;
-                stickerWrap.style.display = 'block';
-            } else {
-                stickerWrap.style.display = 'none';
-            }
-        };
-
-        window.deleteLetter = function(idx) {
-            if (confirm('确定要删除这封信吗？')) {
-                const list = getLetters();
-                list.splice(idx, 1);
-                saveLetters(list);
-                window.renderMailboxList();
-            }
-        };
-
-        // 信箱设置渲染与更改
-        window.renderMailboxSettings = function() {
-            const autoEnabled = localStorage.getItem('MB_AUTO_ENABLED') !== 'false';
-            document.getElementById('mb-auto-switch').parentElement.classList.toggle('active', autoEnabled);
-
-            const interval = parseInt(localStorage.getItem('MB_INTERVAL') || '10', 10);
-            document.getElementById('mb-interval-slider').value = interval;
-            document.getElementById('mb-interval-val').textContent = interval + '分钟';
-
-            const minCards = parseInt(localStorage.getItem('MB_CARDS_MIN') || '2', 10);
-            document.getElementById('mb-cards-min-slider').value = minCards;
-            document.getElementById('mb-cards-min-val').textContent = minCards + '张';
-
-            const maxCards = parseInt(localStorage.getItem('MB_CARDS_MAX') || '6', 10);
-            document.getElementById('mb-cards-max-slider').value = maxCards;
-            document.getElementById('mb-cards-max-val').textContent = maxCards + '张';
-
-            const useSentence = localStorage.getItem('MB_USE_SENTENCE') !== 'false';
-            document.getElementById('mb-sentence-switch').parentElement.classList.toggle('active', useSentence);
-
-            const useSticker = localStorage.getItem('MB_USE_STICKER') !== 'false';
-            document.getElementById('mb-sticker-switch').parentElement.classList.toggle('active', useSticker);
-        };
-
-        window.toggleMbAuto = function() {
-            const cur = localStorage.getItem('MB_AUTO_ENABLED') !== 'false';
-            localStorage.setItem('MB_AUTO_ENABLED', (!cur).toString());
-            document.getElementById('mb-auto-switch').parentElement.classList.toggle('active', !cur);
-            setupAutoMailSchedule();
-        };
-
-        window.updateMbInterval = function(val) {
-            localStorage.setItem('MB_INTERVAL', val);
-            document.getElementById('mb-interval-val').textContent = val + '分钟';
-            setupAutoMailSchedule();
-        };
-
-        window.updateMbCardsMin = function(val) {
-            const maxVal = parseInt(localStorage.getItem('MB_CARDS_MAX') || '6', 10);
-            let minVal = parseInt(val, 10);
-            if (minVal > maxVal) minVal = maxVal;
-            localStorage.setItem('MB_CARDS_MIN', minVal);
-            document.getElementById('mb-cards-min-slider').value = minVal;
-            document.getElementById('mb-cards-min-val').textContent = minVal + '张';
-        };
-
-        window.updateMbCardsMax = function(val) {
-            const minVal = parseInt(localStorage.getItem('MB_CARDS_MIN') || '2', 10);
-            let maxVal = parseInt(val, 10);
-            if (maxVal < minVal) maxVal = minVal;
-            localStorage.setItem('MB_CARDS_MAX', maxVal);
-            document.getElementById('mb-cards-max-slider').value = maxVal;
-            document.getElementById('mb-cards-max-val').textContent = maxVal + '张';
-        };
-
-        window.toggleMbUseSentence = function() {
-            const cur = localStorage.getItem('MB_USE_SENTENCE') !== 'false';
-            localStorage.setItem('MB_USE_SENTENCE', (!cur).toString());
-            document.getElementById('mb-sentence-switch').parentElement.classList.toggle('active', !cur);
-        };
-
-        window.toggleMbUseSticker = function() {
-            const cur = localStorage.getItem('MB_USE_STICKER') !== 'false';
-            localStorage.setItem('MB_USE_STICKER', (!cur).toString());
-            document.getElementById('mb-sticker-switch').parentElement.classList.toggle('active', !cur);
-        };
-
-        // 核心信件组装生成逻辑
-        window.composeLetterFromPartner = function() {
-            const minCards = parseInt(localStorage.getItem('MB_CARDS_MIN') || '2', 10);
-            const maxCards = parseInt(localStorage.getItem('MB_CARDS_MAX') || '6', 10);
-            const targetCount = minCards + Math.floor(Math.random() * (maxCards - minCards + 1));
-
-            // 从字卡库抽词卡
-            let pool = (window.customReplies && window.customReplies.length > 0) ? [...window.customReplies] : [
-                "见字如面，今日也同样在念你。",
-                "把未说完的心情，悄悄封进这行字里。",
-                "风吹过窗台的时候，我就在想，你现在在做什么呢？",
-                "如果思念有声音，大概像落叶轻吻地面的回响。",
-                "即便不说话，感知到你的存在，就已经很踏实了。"
-            ];
-
-            const selectedParas = [];
-            for (let i = 0; i < targetCount; i++) {
-                const pick = pool[Math.floor(Math.random() * pool.length)];
-                if (pick && !selectedParas.includes(pick)) selectedParas.push(pick);
-            }
-
-            // 是否穿插自由造句
-            const useSentence = localStorage.getItem('MB_USE_SENTENCE') !== 'false';
-            if (useSentence && typeof window.generateDictSentence === 'function') {
-                const sentence = window.generateDictSentence();
-                if (sentence) selectedParas.splice(Math.floor(selectedParas.length / 2), 0, sentence);
-            }
-
-            // 是否随信附带表情包
-            let stickerUrl = null;
-            const useSticker = localStorage.getItem('MB_USE_STICKER') !== 'false';
-            if (useSticker && window.stickerLibrary && window.stickerLibrary.length > 0) {
-                stickerUrl = window.stickerLibrary[Math.floor(Math.random() * window.stickerLibrary.length)];
-            }
-
-            // 在群聊模式下，随机由群成员或主角色为你执笔写信
-            let senderName = (window.settings && window.settings.partnerName) || '梦角';
-            if (typeof groupChatSettings !== 'undefined' && groupChatSettings.enabled && Array.isArray(groupChatSettings.members) && groupChatSettings.members.length > 0) {
-                const candidates = [senderName, ...groupChatSettings.members.map(m => m.name).filter(Boolean)];
-                senderName = candidates[Math.floor(Math.random() * candidates.length)];
-            }
-
-            const titles = ["致我亲爱的你", "写在风吹过的时刻", "来自某刻的私语", "一页随笔与碎碎念", "想对你说的一些话", "今日留白", "见字如面"];
-            const title = titles[Math.floor(Math.random() * titles.length)];
-
-            const d = new Date();
-            const timeStr = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-
-            const content = `亲爱的：\n\n${selectedParas.join('\n\n')}\n\n—— ${senderName}`;
-
-            return {
-                id: Date.now(),
-                title: title,
-                sender: senderName,
-                preview: selectedParas[0] || '有一封新信件...',
-                content: content,
-                timeStr: timeStr,
-                read: false,
-                hasSticker: !!stickerUrl,
-                stickerUrl: stickerUrl
-            };
-        };
-
-        window.triggerManualLetter = function() {
-            const letter = window.composeLetterFromPartner();
-            const list = getLetters();
-            list.unshift(letter);
-            saveLetters(list);
-            window.renderMailboxList();
-            if (typeof showNotification === 'function') showNotification('梦角刚刚寄来了一封新信件！', 'success');
-        };
-
-        function setupAutoMailSchedule() {
-            if (mailTimer) clearInterval(mailTimer);
-            const autoEnabled = localStorage.getItem('MB_AUTO_ENABLED') !== 'false';
-            if (!autoEnabled) return;
-            const intervalMins = Math.max(1, parseInt(localStorage.getItem('MB_INTERVAL') || '10', 10));
-            mailTimer = setInterval(() => {
-                const letter = window.composeLetterFromPartner();
-                const list = getLetters();
-                list.unshift(letter);
-                saveLetters(list);
-                if (typeof showNotification === 'function') {
-                    showNotification(`📫 梦角信箱收到了一封来自【${(window.settings && window.settings.partnerName) || '梦角'}】的新信！`, 'info', 4000);
-                }
-            }, intervalMins * 60 * 1000);
-        }
-
-        setTimeout(() => {
-            updateUnreadBadge();
-            setupAutoMailSchedule();
-        }, 1000);
-    })();
-    </script>
+    <!-- 原新增多余信箱已按要求彻底清理去除，完全统一使用系统原生的信封投递功能 -->
 
 
     <!-- == 丰富系统自带主字卡与Emoji预设扩展 == -->
