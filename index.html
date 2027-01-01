@@ -22,7 +22,106 @@
 
     <link rel="stylesheet" href="css/styles.css">
 
-    <style id="css-live-preview-style"></style>
+    <style id="css-live-preview-style">
+        @keyframes wySpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+</style>
+
+    <!-- == 清透毛玻璃美学与统一质感样式 == -->
+    <style id="frosted-glass-theme-style">
+        /* 统一毛玻璃容器全局质感（清透微蓝浅灰调、高模糊度、微透高光） */
+        #plus-menu-popover, .fl-modal-content, #dictionary-modal .modal-content, #emotion-card-modal .modal-content, #mailbox-modal .modal-content, #survey-modal .modal-content, #quick-divination-modal .modal-content {
+            background: rgba(255, 255, 255, 0.72) !important;
+            backdrop-filter: blur(24px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.6) !important;
+            box-shadow: 0 16px 40px rgba(120, 135, 160, 0.15), 0 2px 6px rgba(255, 255, 255, 0.7) inset !important;
+            border-radius: 20px !important;
+        }
+        [data-theme="dark"] #plus-menu-popover, [data-theme="dark"] .fl-modal-content, [data-theme="dark"] #dictionary-modal .modal-content, [data-theme="dark"] #emotion-card-modal .modal-content, [data-theme="dark"] #mailbox-modal .modal-content, [data-theme="dark"] #survey-modal .modal-content, [data-theme="dark"] #quick-divination-modal .modal-content {
+            background: rgba(26, 30, 38, 0.75) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        /* 加号弹出菜单项设计 */
+        .plus-menu-item {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .plus-menu-item:active {
+            transform: scale(0.92);
+        }
+        .glass-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: rgba(var(--accent-color-rgb, 120,135,165), 0.08);
+            border: 1px solid rgba(var(--accent-color-rgb, 120,135,165), 0.18);
+            color: var(--accent-color, #60728c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .plus-menu-item:hover .glass-icon-box {
+            background: rgba(var(--accent-color-rgb, 120,135,165), 0.16);
+            border-color: rgba(var(--accent-color-rgb, 120,135,165), 0.35);
+            transform: translateY(-2px);
+        }
+        .plus-item-text {
+            font-size: 11px;
+            color: var(--text-secondary, #6b778c);
+            letter-spacing: 0.3px;
+            font-weight: 500;
+        }
+
+        /* 气泡底部精致胶囊标签：统一毛玻璃质感、矢量细图标、柔和灰蓝紫调 */
+        .msg-bubble-tag-divider {
+            border: none;
+            border-top: 1px dashed rgba(150, 165, 185, 0.3) !important;
+            margin: 8px 0 6px 0 !important;
+            width: 100%;
+        }
+        .msg-bubble-tags {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 2px;
+        }
+        .msg-bubble-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            font-size: 10.5px;
+            line-height: 1.35;
+            border-radius: 999px;
+            background: rgba(var(--accent-color-rgb, 120,135,165), 0.08);
+            border: 0.8px solid rgba(var(--accent-color-rgb, 120,135,165), 0.18);
+            color: var(--text-secondary, #5f6c80);
+            letter-spacing: 0.3px;
+            user-select: none;
+            backdrop-filter: blur(8px);
+            font-family: var(--font-family, inherit);
+            transition: all 0.2s;
+        }
+        .msg-bubble-tag i {
+            font-size: 9px;
+            opacity: 0.75;
+        }
+    </style>
+
 </head>
 <body>
 <div id="splash-declaration">
@@ -336,13 +435,55 @@
                 </div>
             </div>
         </div>
+        <!-- 点击 + 号弹出的多功能扩展菜单 -->
+        <div id="plus-menu-popover" style="display:none;position:absolute;bottom:64px;left:10px;background:var(--card-bg, #ffffff);border:1px solid var(--border-color);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,0.18);padding:14px;z-index:1000;width:280px;backdrop-filter:blur(16px);">
+            <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:10px;text-align:center;">
+                <!-- 通话 -->
+                <div class="plus-menu-item" onclick="window.triggerPlusAction('call')">
+                    <div class="glass-icon-box">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <span class="plus-item-text">通话</span>
+                </div>
+                <!-- 图片 -->
+                <div class="plus-menu-item" onclick="window.triggerPlusAction('image')">
+                    <div class="glass-icon-box">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <span class="plus-item-text">图片</span>
+                </div>
+                <!-- 表情 -->
+                <div class="plus-menu-item" onclick="window.triggerPlusAction('sticker')">
+                    <div class="glass-icon-box">
+                        <i class="fas fa-laugh-beam"></i>
+                    </div>
+                    <span class="plus-item-text">表情</span>
+                </div>
+                <!-- 问TA问卷 -->
+                <div class="plus-menu-item" onclick="window.triggerPlusAction('survey')">
+                    <div class="glass-icon-box">
+                        <i class="fas fa-poll-h"></i>
+                    </div>
+                    <span class="plus-item-text">问TA</span>
+                </div>
+                <!-- 塔罗/雷诺曼 -->
+                <div class="plus-menu-item" onclick="window.triggerPlusAction('tarot')">
+                    <div class="glass-icon-box">
+                        <i class="fas fa-star-and-crescent"></i>
+                    </div>
+                    <span class="plus-item-text">塔罗</span>
+                </div>
+            </div>
+        </div>
+
         <div class="input-area">
-    <button id="collapse-expand-btn" title="展开更多" style="display:none;width:36px;height:36px;border:none;border-radius:50%;cursor:pointer;background:rgba(var(--accent-color-rgb),0.12);color:var(--accent-color);font-size:14px;transition:all 0.25s;flex-shrink:0;align-items:center;justify-content:center;" onclick="window.toggleCollapsedExtras && window.toggleCollapsedExtras()"><i class="fas fa-chevron-up"></i></button>
-    <button class="attachment-btn input-btn collapse-hideable" id="attachment-btn" title="发送图片"><i class="fas fa-image"></i></button>
-    
-    <button class="combo-btn input-btn collapse-hideable" id="combo-btn" title="表情 & 拍一拍">
-        <i class="fas fa-laugh-beam"></i>
+    <!-- 左下角 + 按钮 -->
+    <button class="input-btn" id="plus-features-btn" title="更多功能" onclick="window.togglePlusMenu()" style="flex-shrink:0;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--accent-color);background:rgba(var(--accent-color-rgb),0.12);border:none;cursor:pointer;transition:all 0.2s;">
+        <i class="fas fa-plus" id="plus-icon-sym"></i>
     </button>
+    <button id="collapse-expand-btn" title="展开更多" style="display:none;width:36px;height:36px;border:none;border-radius:50%;cursor:pointer;background:rgba(var(--accent-color-rgb),0.12);color:var(--accent-color);font-size:14px;transition:all 0.25s;flex-shrink:0;align-items:center;justify-content:center;" onclick="window.toggleCollapsedExtras && window.toggleCollapsedExtras()"><i class="fas fa-chevron-up"></i></button>
+    <button class="attachment-btn input-btn collapse-hideable" id="attachment-btn" title="发送图片" style="display:none;"><i class="fas fa-image"></i></button>
+    <button class="combo-btn input-btn collapse-hideable" id="combo-btn" title="表情 & 拍一拍" style="display:none;"><i class="fas fa-laugh-beam"></i></button>
 
     <textarea class="message-input" id="message-input" placeholder="" rows="1"></textarea>
     
@@ -1403,11 +1544,17 @@
                     <i class="fas fa-magic"></i>实用工具
                 </div>
                 <div class="settings-item-list">
+                    <div class="settings-item" id="dictionary-function" onclick="window.openDictionaryModal && window.openDictionaryModal()">
+                        <i class="fas fa-book"></i><span>词典 · 自由造句</span>
+                    </div>
+                    <div class="settings-item" id="emotion-card-function" onclick="window.openEmotionModal && window.openEmotionModal()">
+                        <i class="fas fa-theater-masks" style="color:#e67e22;"></i><span>情绪词卡</span>
+                    </div>
                     <div class="settings-item" id="custom-replies-function">
                         <i class="fas fa-comment-dots"></i><span>自定义回复</span>
                     </div>
-                    <div class="settings-item" id="music-player-toggle">
-                        <i class="fas fa-music"></i><span>悬浮音乐播放器</span>
+                    <div class="settings-item" id="netease-music-function" onclick="window.openNeteaseModal && window.openNeteaseModal()">
+                        <i class="fab fa-neos" style="color:#e74c3c;"></i><span>网易云音乐播放器</span>
                     </div>
                     <div class="settings-item" id="stats-function">
                         <i class="fas fa-chart-bar"></i><span>消息统计</span>
@@ -2118,44 +2265,7 @@
         </div>
     </div>
 
-    <div class="player-container" id="player">
-        <div class="mini-view" id="mini-view" title="点击展开">
-            <div class="vinyl-record" id="vinyl-record-visual">
-                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 13l-4-4h8l-4 4z" /></svg>
-            </div>
-        </div>
-        <div class="full-view">
-            <div class="minimize-btn" id="minimize-btn" title="收起">
-                <svg viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" /></svg>
-            </div>
-            <button id="upload-cover-btn" style="position: absolute; top: 12px; left: 15px; background: none; border: 1px dashed var(--border-color); color: var(--text-secondary); cursor: pointer; opacity: 0.7; z-index: 10; width: 24px; height: 24px; border-radius: 50%; display:flex; align-items:center; justify-content:center; font-size:12px;" title="更换专辑封面">
-                <i class="fas fa-camera"></i>
-            </button>
-            <input type="file" id="cover-input" accept="image/*" style="display: none;">
-            <div class="track-info">
-                <div class="track-name" id="music-title">Loading...</div>
-                <div class="track-sub" id="music-subtitle">...</div>
-            </div>
-            <div class="progress-wrapper" id="progress-area">
-                <div class="progress-bar" id="progress-bar"></div>
-            </div>
-            <div class="controls">
-                <button class="btn" id="mode-btn" title="切换模式">
-                    <svg id="icon-loop" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" /></svg>
-                    <svg id="icon-single" style="display:none" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/><text x="12" y="14" text-anchor="middle" font-size="7" fill="currentColor" font-weight="bold">1</text></svg>
-                    <svg id="icon-shuffle" style="display:none" viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z" /></svg>
-                </button>
-                <button class="btn" id="prev-btn"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" /></svg></button>
-                <button class="btn btn-main" id="play-btn">
-                    <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-                    <svg id="icon-pause" style="display:none" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
-                </button>
-                <button class="btn" id="next-btn"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" /></svg></button>
-                <button class="btn" id="list-btn"><svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z" /></svg></button>
-            </div>
-        </div>
-    </div>
-    <div class="playlist-popup" id="playlist"></div>
+    
     <audio id="audio"></audio>
 
     <div class="modal" id="add-song-modal">
@@ -2268,5 +2378,3077 @@
     <script src="js/onboarding.js"></script> 
     <script src="js/listeners.js"></script>
     <script src="js/app.js"></script>
+
+    <!-- == 词典 · 自由造句 模块 == -->
+    <div class="modal" id="dictionary-modal">
+        <div class="modal-content" style="max-height:88vh;display:flex;flex-direction:column;padding-bottom:14px;">
+            <div class="modal-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <i class="fas fa-book" style="color:var(--accent-color);"></i>
+                    <span>词典 · 自由造句</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);font-weight:normal;" id="dict-count-badge">0 个词</div>
+            </div>
+
+            <!-- 控制卡片 -->
+            <div class="cs-card" style="margin-bottom:12px;padding:12px;">
+                <div class="setting-pill-row" id="dict-enabled-toggle" style="margin-bottom:8px;cursor:pointer;" onclick="window.toggleDictEnabled()">
+                    <span class="setting-pill-icon"><i class="fas fa-magic"></i></span>
+                    <span class="setting-pill-label">开启梦角自由造句 <span style="font-size:11px;color:var(--text-secondary);font-weight:400;">回复时随机从词典分类拼词</span></span>
+                    <div class="setting-pill-switch" id="dict-switch-knob-box"><div class="setting-pill-knob"></div></div>
+                </div>
+                <div class="cs-slider-row" style="padding:5px 0;">
+                    <span class="cs-slider-label" style="min-width:70px;">造句概率</span>
+                    <input type="range" min="10" max="100" step="5" value="50" class="font-size-slider" id="dict-chance-slider" oninput="window.updateDictChance(this.value)">
+                    <span class="cs-slider-val" id="dict-chance-val">50%</span>
+                </div>
+                <div class="cs-slider-row" style="padding:5px 0;">
+                    <span class="cs-slider-label" style="min-width:70px;">最少拼词</span>
+                    <input type="range" min="1" max="10" step="1" value="2" class="font-size-slider" id="dict-words-min-slider" oninput="window.updateDictWordsMin(this.value)">
+                    <span class="cs-slider-val" id="dict-words-min-val">2词</span>
+                </div>
+                <div class="cs-slider-row" style="padding:5px 0;">
+                    <span class="cs-slider-label" style="min-width:70px;">最多拼词</span>
+                    <input type="range" min="1" max="10" step="1" value="5" class="font-size-slider" id="dict-words-max-slider" oninput="window.updateDictWordsMax(this.value)">
+                    <span class="cs-slider-val" id="dict-words-max-val">5词</span>
+                </div>
+            </div>
+
+            <!-- 分类标签导航栏 -->
+            <div class="stats-tab-bar" id="dict-cat-tabs" style="display:flex;gap:5px;margin-bottom:10px;background:var(--secondary-bg);border-radius:12px;padding:4px;overflow-x:auto;">
+                <button class="stats-nav-btn active" data-cat="all" onclick="window.switchDictCategory('all', this)"><i class="fas fa-layer-group"></i> 全部</button>
+                <button class="stats-nav-btn" data-cat="address" onclick="window.switchDictCategory('address', this)"><i class="fas fa-user-tag"></i> 称呼</button>
+                <button class="stats-nav-btn" data-cat="adv" onclick="window.switchDictCategory('adv', this)"><i class="fas fa-tachometer-alt"></i> 程度副词</button>
+                <button class="stats-nav-btn" data-cat="action" onclick="window.switchDictCategory('action', this)"><i class="fas fa-running"></i> 动作动词</button>
+                <button class="stats-nav-btn" data-cat="noun" onclick="window.switchDictCategory('noun', this)"><i class="fas fa-cube"></i> 名词事物</button>
+                <button class="stats-nav-btn" data-cat="adj" onclick="window.switchDictCategory('adj', this)"><i class="fas fa-feather-alt"></i> 形容词</button>
+                <button class="stats-nav-btn" data-cat="connect" onclick="window.switchDictCategory('connect', this)"><i class="fas fa-link"></i> 连接词</button>
+                <button class="stats-nav-btn" data-cat="particle" onclick="window.switchDictCategory('particle', this)"><i class="fas fa-comment"></i> 语气词</button>
+                <button class="stats-nav-btn" data-cat="reply" onclick="window.switchDictCategory('reply', this)"><i class="fas fa-check-circle"></i> 短回应</button>
+                <button class="stats-nav-btn" data-cat="custom" onclick="window.switchDictCategory('custom', this)"><i class="fas fa-pen"></i> 自定义</button>
+            </div>
+
+            <!-- 词库输入与快速操作栏 -->
+            <div style="display:flex;gap:6px;margin-bottom:10px;align-items:center;">
+                <select id="dict-add-cat-select" style="padding:8px 8px;border:1.5px solid var(--border-color);border-radius:10px;font-size:12px;background:var(--primary-bg);color:var(--text-primary);outline:none;">
+                    <option value="address">称呼</option>
+                    <option value="adv">程度副词</option>
+                    <option value="action">动作动词</option>
+                    <option value="noun">名词事物</option>
+                    <option value="adj">形容词</option>
+                    <option value="connect">连接词</option>
+                    <option value="particle">语气词</option>
+                    <option value="reply">短回应</option>
+                    <option value="custom" selected>自定义</option>
+                </select>
+                <input type="text" id="dict-new-word-input" placeholder="输入词语（支持空格或逗号批量添加）" style="flex:1;padding:8px 10px;border:1.5px solid var(--border-color);border-radius:10px;font-size:12px;background:var(--primary-bg);color:var(--text-primary);outline:none;font-family:var(--font-family);">
+                <button class="modal-btn modal-btn-primary" onclick="window.addDictWordsFromInput()" style="padding:8px 12px;white-space:nowrap;font-size:12px;"><i class="fas fa-plus"></i> 添加</button>
+            </div>
+
+            <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+                <button class="modal-btn modal-btn-secondary" onclick="window.resetDictDefaultWords()" style="font-size:11px;padding:4px 10px;"><i class="fas fa-undo"></i> 恢复预设</button>
+                <button class="modal-btn modal-btn-secondary" onclick="window.clearDictWords()" style="font-size:11px;padding:4px 10px;color:#ff5050;"><i class="fas fa-trash-alt"></i> 清空当前类</button>
+                <button class="modal-btn modal-btn-secondary" onclick="window.testDictSentence()" style="font-size:11px;padding:4px 10px;margin-left:auto;"><i class="fas fa-dice"></i> 试拼一句</button>
+            </div>
+
+            <!-- 词语列表标签展示 -->
+            <div id="dict-words-container" style="flex:1;overflow-y:auto;max-height:30vh;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--primary-bg);border:1px solid var(--border-color);border-radius:12px;align-content:flex-start;">
+            </div>
+
+            <div class="modal-buttons" style="margin-top:12px;display:flex;justify-content:space-between;">
+                <button class="modal-btn modal-btn-secondary" onclick="hideModal(document.getElementById('dictionary-modal'));showModal(document.getElementById('advanced-modal'))">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+                <button class="modal-btn modal-btn-primary" onclick="hideModal(document.getElementById('dictionary-modal'))">完成</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 气泡内底部标签样式 -->
+    <style id="dict-custom-tag-styles">
+        .msg-bubble-tag-divider {
+            border: none;
+            border-top: 1px dashed rgba(140, 150, 170, 0.35);
+            margin: 7px 0 5px 0;
+            width: 100%;
+        }
+        .msg-bubble-tags {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 2px;
+        }
+        .msg-bubble-tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 9px;
+            font-size: 11px;
+            line-height: 1.4;
+            border-radius: 999px;
+            background: rgba(140, 160, 190, 0.18);
+            color: var(--text-secondary, #667);
+            letter-spacing: 0.3px;
+            user-select: none;
+            backdrop-filter: blur(2px);
+            font-family: var(--font-family, inherit);
+        }
+        .dict-word-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            padding: 4px 9px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--text-primary);
+        }
+        .dict-word-cat-tag {
+            font-size: 9px;
+            padding: 1px 4px;
+            border-radius: 4px;
+            background: rgba(var(--accent-color-rgb, 100,100,200), 0.15);
+            color: var(--accent-color, #77a);
+        }
+        .dict-word-del {
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 10px;
+            transition: color 0.2s;
+            margin-left: 2px;
+        }
+        .dict-word-del:hover {
+            color: #ff5050;
+        }
+    </style>
+
+    <!-- 词典自由造句核心脚本 -->
+    <script>
+    (function(){
+        // 分类超大词库预设（覆盖高频日常交流、口语回应、情绪意象）
+        const DEFAULT_CATEGORIES = {
+            address: [
+                "宝宝", "乖乖", "亲爱的", "老婆", "女朋友", "小笨蛋", "小傻瓜", "宝贝", "你", "我"
+            ],
+            adv: [
+                "特别", "超级", "真的", "总是", "一直", "突然", "有点", "偷偷", "明明", "好想", "忍不住", "随时", "慢慢"
+            ],
+            action: [
+                "抱抱", "亲亲", "摸摸头", "拉着手", "贴贴", "看着你", "想你", "陪着你", "等你", "听你说", "揉揉脸", "靠着你", "钻进被窝"
+            ],
+            noun: [
+                "手心", "晚风", "月光", "眼睛", "声音", "味道", "怀抱", "热牛奶", "水果", "心跳", "外套", "星空", "被窝", "日出"
+            ],
+            adj: [
+                "暖暖的", "软软的", "甜甜的", "香香的", "很安心", "好喜欢", "好温柔", "好开心", "有点累", "很乖", "迷人"
+            ],
+            connect: [
+                "而且", "然后", "只要", "每当", "因为", "所以", "如果", "其实", "顺便", "说起来", "正好", "但是"
+            ],
+            particle: [
+                "呀", "呢", "啦", "嘛", "哦", "嗷", "呜", "哒", "诶", "哈", "哼", "呐"
+            ],
+            reply: [
+                "好", "好啊", "好的", "收到", "知道了", "吃了", "还没呢", "听你的", "没问题", "行", "在呢", "我也是", "当然啦", "好嘞", "这就来"
+            ],
+            custom: [
+                "专属偏爱", "心头好", "今日份开心"
+            ]
+        };
+
+        const CAT_NAMES = {
+            reply: "回应",
+            daily: "生活",
+            connect: "连接",
+            mood: "心情",
+            action: "动作",
+            particle: "语气",
+            scene: "意象",
+            custom: "自定义"
+        };
+
+        let currentActiveCat = 'all';
+
+        function getDictData() {
+            try {
+                const stored = localStorage.getItem('DREAM_DICT_CATEGORIES_DATA');
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    if (parsed && typeof parsed === 'object') return parsed;
+                }
+            } catch(e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+        }
+
+        function saveDictData(data) {
+            try {
+                localStorage.setItem('DREAM_DICT_CATEGORIES_DATA', JSON.stringify(data));
+            } catch(e) {}
+        }
+
+        window.openDictionaryModal = function() {
+            if (typeof hideModal === 'function') hideModal(document.getElementById('advanced-modal'));
+            const modal = document.getElementById('dictionary-modal');
+            if (typeof showModal === 'function') showModal(modal);
+            window.renderDictUI();
+        };
+
+        window.switchDictCategory = function(cat, btn) {
+            currentActiveCat = cat;
+            document.querySelectorAll('#dict-cat-tabs .stats-nav-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const sel = document.getElementById('dict-add-cat-select');
+            if (sel && cat !== 'all') sel.value = cat;
+            window.renderDictUI();
+        };
+
+        window.renderDictUI = function() {
+            const data = getDictData();
+            const container = document.getElementById('dict-words-container');
+            const badge = document.getElementById('dict-count-badge');
+            
+            let totalCount = 0;
+            let displayList = [];
+
+            Object.keys(data).forEach(cat => {
+                const list = data[cat] || [];
+                totalCount += list.length;
+                if (currentActiveCat === 'all' || currentActiveCat === cat) {
+                    list.forEach((word, idx) => {
+                        displayList.push({ word, cat, idx });
+                    });
+                }
+            });
+
+            if (badge) badge.textContent = totalCount + ' 个词';
+            if (container) {
+                container.innerHTML = displayList.map(item => 
+                    `<div class="dict-word-chip">
+                        <span>${item.word}</span>
+                        <span class="dict-word-cat-tag">${CAT_NAMES[item.cat] || item.cat}</span>
+                        <i class="fas fa-times dict-word-del" onclick="window.removeDictWord('${item.cat}', ${item.idx})"></i>
+                    </div>`
+                ).join('');
+            }
+
+            const isEnabled = localStorage.getItem('DREAM_DICT_ENABLED') === 'true';
+            const switchBox = document.getElementById('dict-enabled-toggle');
+            if (switchBox) switchBox.classList.toggle('active', isEnabled);
+
+            const chance = parseInt(localStorage.getItem('DREAM_DICT_CHANCE') || '50', 10);
+            const wordsMin = parseInt(localStorage.getItem('DREAM_DICT_WORDS_MIN') || '2', 10);
+            const wordsMax = parseInt(localStorage.getItem('DREAM_DICT_WORDS_MAX') || '5', 10);
+
+            const sliderC = document.getElementById('dict-chance-slider');
+            const valC = document.getElementById('dict-chance-val');
+            if (sliderC) sliderC.value = chance;
+            if (valC) valC.textContent = chance + '%';
+
+            const sliderMin = document.getElementById('dict-words-min-slider');
+            const valMin = document.getElementById('dict-words-min-val');
+            if (sliderMin) sliderMin.value = wordsMin;
+            if (valMin) valMin.textContent = wordsMin + '词';
+
+            const sliderMax = document.getElementById('dict-words-max-slider');
+            const valMax = document.getElementById('dict-words-max-val');
+            if (sliderMax) {
+                sliderMax.value = wordsMax;
+                sliderMax.min = wordsMin;
+            }
+            if (valMax) valMax.textContent = wordsMax + '词';
+        };
+
+        window.toggleDictEnabled = function() {
+            const current = localStorage.getItem('DREAM_DICT_ENABLED') === 'true';
+            localStorage.setItem('DREAM_DICT_ENABLED', (!current).toString());
+            const switchBox = document.getElementById('dict-enabled-toggle');
+            if (switchBox) switchBox.classList.toggle('active', !current);
+            if (typeof showNotification === 'function') {
+                showNotification(`自由造句已${!current ? '开启' : '关闭'}`, 'success');
+            }
+        };
+
+        window.updateDictChance = function(val) {
+            localStorage.setItem('DREAM_DICT_CHANCE', val);
+            const valC = document.getElementById('dict-chance-val');
+            if (valC) valC.textContent = val + '%';
+        };
+
+        window.updateDictWordsMin = function(val) {
+            let minVal = parseInt(val, 10);
+            let maxVal = parseInt(localStorage.getItem('DREAM_DICT_WORDS_MAX') || '5', 10);
+            if (minVal > maxVal) {
+                maxVal = minVal;
+                localStorage.setItem('DREAM_DICT_WORDS_MAX', maxVal);
+            }
+            localStorage.setItem('DREAM_DICT_WORDS_MIN', minVal);
+            window.renderDictUI();
+        };
+
+        window.updateDictWordsMax = function(val) {
+            let maxVal = parseInt(val, 10);
+            let minVal = parseInt(localStorage.getItem('DREAM_DICT_WORDS_MIN') || '2', 10);
+            if (maxVal < minVal) {
+                minVal = maxVal;
+                localStorage.setItem('DREAM_DICT_WORDS_MIN', minVal);
+            }
+            localStorage.setItem('DREAM_DICT_WORDS_MAX', maxVal);
+            window.renderDictUI();
+        };
+
+        window.addDictWordsFromInput = function() {
+            const input = document.getElementById('dict-new-word-input');
+            const select = document.getElementById('dict-add-cat-select');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+            const targetCat = (select && select.value) || (currentActiveCat !== 'all' ? currentActiveCat : 'custom');
+            const newWords = text.split(/[,，\s\n]+/).map(w => w.trim()).filter(Boolean);
+            if (!newWords.length) return;
+            const data = getDictData();
+            if (!data[targetCat]) data[targetCat] = [];
+            newWords.forEach(w => {
+                if (!data[targetCat].includes(w)) data[targetCat].unshift(w);
+            });
+            saveDictData(data);
+            input.value = '';
+            window.renderDictUI();
+            if (typeof showNotification === 'function') showNotification(`已向【${CAT_NAMES[targetCat] || targetCat}】添加 ${newWords.length} 个词`, 'success');
+        };
+
+        window.removeDictWord = function(cat, idx) {
+            const data = getDictData();
+            if (data[cat] && data[cat][idx] !== undefined) {
+                data[cat].splice(idx, 1);
+                saveDictData(data);
+                window.renderDictUI();
+            }
+        };
+
+        window.resetDictDefaultWords = function() {
+            if (confirm('确定要恢复分类预设词库吗？')) {
+                saveDictData(JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)));
+                window.renderDictUI();
+                if (typeof showNotification === 'function') showNotification('已恢复预设词库', 'success');
+            }
+        };
+
+        window.clearDictWords = function() {
+            const catName = currentActiveCat === 'all' ? '全部' : (CAT_NAMES[currentActiveCat] || currentActiveCat);
+            if (confirm(`确定要清空【${catName}】的词汇吗？`)) {
+                const data = getDictData();
+                if (currentActiveCat === 'all') {
+                    Object.keys(data).forEach(k => data[k] = []);
+                } else {
+                    data[currentActiveCat] = [];
+                }
+                saveDictData(data);
+                window.renderDictUI();
+                if (typeof showNotification === 'function') showNotification('词库已清空', 'info');
+            }
+        };
+
+        // 核心造句生成函数：根据分类合理搭配或混合拼词
+        window.generateDictSentence = function() {
+            const data = getDictData();
+            const minWords = parseInt(localStorage.getItem('DREAM_DICT_WORDS_MIN') || '2', 10);
+            const maxWords = parseInt(localStorage.getItem('DREAM_DICT_WORDS_MAX') || '5', 10);
+            const targetCount = minWords + Math.floor(Math.random() * (maxWords - minWords + 1));
+
+            // 构建所有词池和各分类词池
+            const allWords = [];
+            Object.keys(data).forEach(k => {
+                (data[k] || []).forEach(w => allWords.push(w));
+            });
+            if (allWords.length === 0) return null;
+
+            // 智能分类造句组合尝试 (例如：动作 + 意象，连接词 + 心情 + 动作等)
+            const connects = data.connect || [];
+            const moods = data.mood || [];
+            const actions = data.action || [];
+            const scenes = data.scene || [];
+
+            const pickOne = (arr) => arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
+            const pickedWords = [];
+
+            // 优先尝试按拟真语法结构搭配
+            if (actions.length && scenes.length && Math.random() < 0.6) {
+                pickedWords.push(pickOne(actions));
+                pickedWords.push(pickOne(scenes));
+            }
+            if (connects.length && moods.length && pickedWords.length < targetCount) {
+                pickedWords.push(pickOne(connects));
+                pickedWords.push(pickOne(moods));
+            }
+
+            // 补齐到目标抽取词数
+            while (pickedWords.length < targetCount) {
+                const randomWord = allWords[Math.floor(Math.random() * allWords.length)];
+                pickedWords.push(randomWord);
+            }
+
+            // 如果抽多了，裁剪
+            const finalWords = pickedWords.slice(0, targetCount).filter(Boolean);
+            if (!finalWords.length) return null;
+
+            // 连接句式样式
+            const styles = [
+                words => words.join('——'),
+                words => words[0] + '——' + words.slice(1).join(' '),
+                words => words.join(' '),
+                words => words[0] + '！ ' + words.slice(1).join('——')
+            ];
+            const chosenStyle = styles[Math.floor(Math.random() * styles.length)];
+            return chosenStyle(finalWords);
+        };
+
+        window.testDictSentence = function() {
+            const sentence = window.generateDictSentence();
+            if (sentence) {
+                alert('试拼造句效果：\n\n' + sentence);
+            } else {
+                alert('词库中还没有词语，请先添加！');
+            }
+        };
+
+        // 挂钩消息渲染，添加底部提示标签
+        function patchMessageRendering() {
+            if (!window.addMessage) return setTimeout(patchMessageRendering, 100);
+
+            const origAddMessage = window.addMessage;
+            window.addMessage = function(msg) {
+                if (msg && msg.sender !== 'user' && msg.type !== 'system') {
+                    const dictEnabled = localStorage.getItem('DREAM_DICT_ENABLED') === 'true';
+                    const dictChance = parseInt(localStorage.getItem('DREAM_DICT_CHANCE') || '50', 10) / 100;
+                    
+                    if (dictEnabled && Math.random() < dictChance) {
+                        const sentence = window.generateDictSentence();
+                        if (sentence) {
+                            msg.isDictCombined = true;
+                            if (msg.text && String(msg.text).trim()) {
+                                msg.text = msg.text.trim() + '\n' + sentence;
+                            } else {
+                                msg.text = sentence;
+                            }
+                        }
+                    }
+
+                    if (window.settings && window.settings.combineCardEnabled && msg.text && msg.text.includes('\n')) {
+                        msg.isMultiCard = true;
+                    }
+
+                    // 情绪词表达判断
+                    const emotionEnabled = localStorage.getItem('DREAM_EMOTION_ENABLED') === 'true';
+                    const emotionChance = parseInt(localStorage.getItem('DREAM_EMOTION_CHANCE') || '60', 10) / 100;
+                    if (emotionEnabled && Math.random() < emotionChance) {
+                        const emotionWord = window.pickRandomEmotion && window.pickRandomEmotion();
+                        if (emotionWord) {
+                            msg.emotionWord = emotionWord;
+                        }
+                    }
+
+                    const tags = [];
+                    if (msg.isDictCombined) tags.push('<span class="msg-bubble-tag"><i class="fas fa-feather"></i>词典拼词</span>');
+                    if (msg.emotionWord) tags.push('<span class="msg-bubble-tag" style="background:rgba(var(--accent-color-rgb, 120,135,165),0.12);color:var(--text-primary);"><i class="fas fa-heart"></i>' + msg.emotionWord + '</span>');
+                    if (msg.isMultiCard) tags.push('<span class="msg-bubble-tag"><i class="fas fa-layer-group"></i>多字卡回复</span>');
+
+                    if (tags.length > 0) {
+                        const footerHtml = '<hr class="msg-bubble-tag-divider"><div class="msg-bubble-tags">' + tags.join('') + '</div>';
+                        msg.text = (msg.text || '') + footerHtml;
+                    }
+                }
+                return origAddMessage.apply(this, arguments);
+            };
+        }
+        patchMessageRendering();
+    })();
+    </script>
+
+
+    <!-- == 问TA · 调查问卷弹窗 == -->
+    <div class="modal" id="survey-modal">
+        <div class="modal-content" style="max-height:88vh;display:flex;flex-direction:column;padding-bottom:14px;">
+            <div class="modal-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <i class="fas fa-poll-h" style="color:#9b59b6;"></i>
+                    <span>向TA提问 · 调查问卷</span>
+                </div>
+            </div>
+
+            <!-- 问卷基本设置 -->
+            <div class="cs-card" style="margin-bottom:10px;padding:12px;">
+                <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+                    <span style="font-size:12px;font-weight:600;min-width:65px;">问卷标题</span>
+                    <input type="text" id="survey-title-input" value="关于我们的真心话问卷" placeholder="输入问卷标题" style="flex:1;padding:6px 10px;border:1px solid var(--border-color);border-radius:8px;font-size:12px;background:var(--primary-bg);color:var(--text-primary);outline:none;">
+                </div>
+                <div class="cs-slider-row" style="padding:4px 0;">
+                    <span class="cs-slider-label" style="min-width:65px;">答复耗时</span>
+                    <input type="range" min="3" max="60" step="1" value="5" class="font-size-slider" id="survey-delay-slider" oninput="document.getElementById('survey-delay-val').textContent = this.value + '秒'">
+                    <span class="cs-slider-val" id="survey-delay-val">5秒</span>
+                </div>
+            </div>
+
+            <!-- 问题列表容器 -->
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">问题列表（支持自定义候选答案）</span>
+                <button class="modal-btn modal-btn-secondary" onclick="window.addSurveyQuestionItem()" style="padding:3px 8px;font-size:11px;"><i class="fas fa-plus"></i> 加一道题</button>
+            </div>
+            
+            <div id="survey-questions-list" style="flex:1;overflow-y:auto;max-height:42vh;display:flex;flex-direction:column;gap:10px;padding:6px 2px;">
+            </div>
+
+            <div class="modal-buttons" style="margin-top:12px;display:flex;justify-content:space-between;">
+                <button class="modal-btn modal-btn-secondary" onclick="hideModal(document.getElementById('survey-modal'))">
+                    取消
+                </button>
+                <button class="modal-btn modal-btn-primary" onclick="window.sendSurveyToChat()">
+                    <i class="fas fa-paper-plane"></i> 汇总发送给TA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <style id="survey-card-styles">
+        /* 深度约束：让包含问卷的消息气泡彻底瘦身，与正常简短对话气泡完全一致 */
+        .message:has(.survey-chat-card), .message-wrapper:has(.survey-chat-card) .message {
+            max-width: 200px !important;
+            min-width: 130px !important;
+            padding: 8px 12px !important;
+            border-radius: 14px !important;
+        }
+
+        .survey-chat-card {
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100% !important;
+            box-shadow: none !important;
+            font-family: var(--font-family);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 3px !important;
+        }
+        .survey-chat-header {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 700;
+            font-size: 11px !important;
+            color: inherit;
+            opacity: 0.9;
+            padding-bottom: 3px !important;
+            border-bottom: 1px dashed rgba(150, 165, 185, 0.3) !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .survey-q-item {
+            font-size: 10.5px !important;
+            line-height: 1.35 !important;
+            color: inherit;
+            margin: 1px 0 !important;
+        }
+        .survey-q-title {
+            font-weight: 600;
+            display: block;
+        }
+        .survey-q-opts {
+            font-size: 9px !important;
+            opacity: 0.75;
+            display: block;
+            margin-top: 1px;
+            line-height: 1.25;
+        }
+        .survey-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 8.5px !important;
+            padding: 1px 5px !important;
+            border-radius: 99px;
+            background: rgba(0, 0, 0, 0.08);
+            color: inherit;
+            opacity: 0.85;
+            align-self: flex-start;
+            margin-top: 2px !important;
+        }
+        [data-theme="dark"] .survey-status-badge {
+            background: rgba(255, 255, 255, 0.12);
+        }
+    </style>
+
+    <script id="plus-and-survey-script">
+    (function(){
+        // 1. + 菜单交互
+        window.togglePlusMenu = function() {
+            const menu = document.getElementById('plus-menu-popover');
+            if (!menu) return;
+            const isOpen = menu.style.display === 'block';
+            menu.style.display = isOpen ? 'none' : 'block';
+            const icon = document.getElementById('plus-icon-sym');
+            if (icon) {
+                icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(45deg)';
+                icon.style.transition = 'transform 0.2s';
+            }
+        };
+
+        // 点击其他地方自动关闭 + 菜单
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('plus-menu-popover');
+            const btn = document.getElementById('plus-features-btn');
+            if (menu && menu.style.display === 'block') {
+                if (!menu.contains(e.target) && !btn.contains(e.target)) {
+                    menu.style.display = 'none';
+                    const icon = document.getElementById('plus-icon-sym');
+                    if (icon) icon.style.transform = 'rotate(0deg)';
+                }
+            }
+        });
+
+        // 2. 点击加号里的各个功能
+        window.triggerPlusAction = function(action) {
+            window.togglePlusMenu();
+            if (action === 'call') {
+                if (window.callFeature && typeof window.callFeature.startCall === 'function') {
+                    window.callFeature.startCall(false);
+                } else {
+                    const cBtn = document.getElementById('collapsed-call-btn');
+                    if (cBtn) cBtn.click();
+                    else alert('通话功能正在启动...');
+                }
+            } else if (action === 'image') {
+                const imgInput = document.getElementById('image-input');
+                if (imgInput) imgInput.click();
+            } else if (action === 'sticker') {
+                const comboPopover = document.getElementById('user-sticker-picker');
+                if (comboPopover) {
+                    comboPopover.classList.toggle('active');
+                }
+            } else if (action === 'survey') {
+                window.openSurveyModal();
+            } else if (action === 'tarot') {
+                window.openTarotLenormandQuickModal && window.openTarotLenormandQuickModal();
+            }
+        };
+
+        // 3. 问TA (调查问卷) 题库与逻辑
+        let surveyQuestions = [
+            {
+                q: "今天心情打几分呀？",
+                answers: "100分满分, 80分挺开心, 60分还可以, 有点累需要抱抱"
+            },
+            {
+                q: "你是什么时候开始对我心动的？",
+                answers: "第一眼就心动了, 聊天越来越离不开你的时候, 某个温柔的瞬间, 一直都对你心动"
+            },
+            {
+                q: "今天有没有像我想你一样想我？",
+                answers: "超想你, 每分每秒都在想, 比你想象的还要想, 正在想你呢"
+            },
+            {
+                q: "如果我们要约会，你会怎么安排^^",
+                answers: "去海边散步吹风, 窝在家里看电影抱抱, 吃好吃的逛街, 去安静的咖啡馆待一下午"
+            },
+            {
+                q: "觉得我是什么动物塑？希望我给你什么动物塑？",
+                answers: "黏人小猫, 温顺大狗狗, 软萌小兔子, 傲娇狐狸"
+            },
+            {
+                q: "见到我的第一件事会是抱我吗？",
+                answers: "必须立刻飞扑抱紧你, 紧紧抱住不撒手, 揉揉你的头再抱你, 先亲一下再抱"
+            },
+            {
+                q: "老婆/女朋友最想和我一起体验什么事情？",
+                answers: "一起看日出日落, 一起在雨天窝在被窝里听歌, 一起去旅行, 一起做饭"
+            },
+            {
+                q: "喜欢我撒娇还是喜欢我正经一点？",
+                answers: "最喜欢你撒娇, 怎样我都喜欢, 偶尔霸道偶尔软萌最好, 喜欢你真实的样子"
+            },
+            {
+                q: "女朋友觉得我们俩谁更黏人一点？",
+                answers: "肯定是我更黏你, 你更黏我但我超享受, 两个人都超级黏人"
+            },
+            {
+                q: "如果重新认识一次，你还会喜欢我吗？",
+                answers: "一千次一万次都会, 命中注定就是你, 无论重来多少次都会爱上你"
+            },
+            {
+                q: "这个网站你用着感觉怎么样，喜欢这种聊天节奏吗？",
+                answers: "超级喜欢很安心, 节奏刚刚好, 很习惯有你陪着, 越来越离不开这里了"
+            }
+        ];
+
+        window.openSurveyModal = function() {
+            const modal = document.getElementById('survey-modal');
+            if (typeof showModal === 'function') showModal(modal);
+            window.renderSurveyQuestions();
+        };
+
+        window.renderSurveyQuestions = function() {
+            const list = document.getElementById('survey-questions-list');
+            if (!list) return;
+            list.innerHTML = surveyQuestions.map((item, idx) => `
+                <div style="background:var(--primary-bg);border:1px solid var(--border-color);border-radius:10px;padding:8px 10px;position:relative;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                        <span style="font-size:12px;font-weight:600;color:var(--accent-color);">第 ${idx+1} 题</span>
+                        ${surveyQuestions.length > 1 ? `<i class="fas fa-trash-alt" style="color:#ff5050;cursor:pointer;font-size:11px;" onclick="window.removeSurveyQuestionItem(${idx})"></i>` : ''}
+                    </div>
+                    <div style="margin-bottom:6px;">
+                        <input type="text" value="${item.q}" placeholder="输入题目" oninput="window.surveyQuestions[${idx}].q=this.value" style="width:100%;padding:5px 8px;border:1px solid var(--border-color);border-radius:6px;font-size:12px;background:var(--secondary-bg);color:var(--text-primary);box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <input type="text" value="${item.answers}" placeholder="候选答案（逗号或空格隔开，TA会从中挑选或自由作答）" oninput="window.surveyQuestions[${idx}].answers=this.value" style="width:100%;padding:5px 8px;border:1px solid var(--border-color);border-radius:6px;font-size:11px;background:var(--secondary-bg);color:var(--text-secondary);box-sizing:border-box;">
+                    </div>
+                </div>
+            `).join('');
+            window.surveyQuestions = surveyQuestions;
+        };
+
+        window.addSurveyQuestionItem = function() {
+            surveyQuestions.push({ q: "", answers: "是, 否" });
+            window.renderSurveyQuestions();
+        };
+
+        window.removeSurveyQuestionItem = function(idx) {
+            surveyQuestions.splice(idx, 1);
+            window.renderSurveyQuestions();
+        };
+
+        // 发送问卷到聊天界面并设定时间倒计时答复
+        window.sendSurveyToChat = function() {
+            const titleInput = document.getElementById('survey-title-input');
+            const title = (titleInput && titleInput.value.trim()) || '真心话问卷';
+            const validQ = surveyQuestions.filter(item => item.q && item.q.trim());
+            if (validQ.length === 0) {
+                alert('请至少填写一个完整的问题！');
+                return;
+            }
+
+            hideModal(document.getElementById('survey-modal'));
+
+            // 生成极简微型问卷卡片 HTML
+            const qListHtml = validQ.map((item, idx) => `
+                <div class="survey-q-item">
+                    <span class="survey-q-title">${idx+1}. ${item.q}</span>
+                    <span class="survey-q-opts">[${item.answers}]</span>
+                </div>
+            `).join('');
+
+            const cardHtml = `
+                <div class="survey-chat-card">
+                    <div class="survey-chat-header"><i class="fas fa-poll-h"></i> ${title}</div>
+                    ${qListHtml}
+                    <div class="survey-status-badge"><i class="fas fa-hourglass-half"></i> 等待作答...</div>
+                </div>
+            `;
+
+            // 发出我方的问卷卡片（指定 sender: 'user'，在右侧渲染）
+            const surveyMsgId = Date.now();
+            if (typeof addMessage === 'function') {
+                addMessage({
+                    id: surveyMsgId,
+                    sender: 'user',
+                    text: cardHtml,
+                    timestamp: new Date(),
+                    status: 'sent',
+                    favorited: false,
+                    note: null,
+                    type: 'normal'
+                });
+            }
+
+            // 倒计时答复
+            const delaySlider = document.getElementById('survey-delay-slider');
+            const delaySec = parseInt((delaySlider && delaySlider.value) || '5', 10);
+            const mySurveyMsgId = surveyMsgId;
+
+            setTimeout(() => {
+                // 1. 将原问卷卡片底部的“等待TA填写中...”更新为已收到答复状态，避免永久卡在等待未读
+                if (typeof messages !== 'undefined' && Array.isArray(messages)) {
+                    const myMsg = messages.find(m => m.id === mySurveyMsgId);
+                    if (myMsg && myMsg.text) {
+                        myMsg.text = myMsg.text.replace(
+                            '<div class="survey-status-badge"><i class="fas fa-hourglass-half"></i> 等待作答...</div>',
+                            '<div class="survey-status-badge"><i class="fas fa-check-double"></i> 已完成</div>'
+                        );
+                        myMsg.status = 'read';
+                        if (typeof renderMessages === 'function') renderMessages();
+                        if (typeof throttledSaveData === 'function') throttledSaveData();
+                    }
+                }
+
+                // 2. 检查是否开启群聊模式
+                const isGroup = (typeof groupChatSettings !== 'undefined' && groupChatSettings.enabled && Array.isArray(groupChatSettings.members) && groupChatSettings.members.length > 0);
+                
+                // 收集需要作答的角色列表（严格区分：单聊为对方单独作答，群聊仅由群成员逐一作答，绝不多蹦出一个“对方”）
+                const respondentList = [];
+                if (isGroup) {
+                    groupChatSettings.members.forEach(m => {
+                        if (m && m.name) respondentList.push({ name: m.name, avatar: m.avatar });
+                    });
+                } else {
+                    respondentList.push({ name: (window.settings && window.settings.partnerName) || '对方' });
+                }
+
+                // 依次有序回复
+                respondentList.forEach((person, pIdx) => {
+                    setTimeout(() => {
+                        const replyAnswers = validQ.map((item, idx) => {
+                            const optList = item.answers.split(/[,，\s]+/).map(a => a.trim()).filter(Boolean);
+                            let chosen = '';
+                            if (optList.length > 0) {
+                                chosen = optList[Math.floor(Math.random() * optList.length)];
+                            } else {
+                                chosen = '听你的安排';
+                            }
+                            return `${idx+1}. 关于“${item.q}”：${chosen}`;
+                        }).join('\n');
+
+                        const replyCard = `
+                            <div class="survey-chat-card">
+                                <div class="survey-chat-header"><i class="fas fa-check-circle"></i> ${title} · ${person.name}</div>
+                                <div style="font-size:11px;line-height:1.45;white-space:pre-wrap;">${replyAnswers}</div>
+                            </div>
+                        `;
+
+                        if (typeof addMessage === 'function') {
+                            addMessage({
+                                id: Date.now() + pIdx + 10,
+                                sender: person.name,
+                                text: replyCard,
+                                timestamp: new Date(),
+                                status: 'received',
+                                favorited: false,
+                                note: null,
+                                type: 'normal'
+                            });
+                            if (typeof playSound === 'function') playSound('message');
+                        }
+                    }, pIdx * 1200); // 群成员每隔 1.2 秒依次发出一份认真填写完的问卷
+                });
+            }, delaySec * 1000);
+        };
+    })();
+    </script>
+
+
+    <!-- == 情绪词卡模块 == -->
+    <div class="modal" id="emotion-card-modal">
+        <div class="modal-content" style="max-height:88vh;display:flex;flex-direction:column;padding-bottom:14px;">
+            <div class="modal-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <i class="fas fa-theater-masks" style="color:#e67e22;"></i>
+                    <span>情绪词卡库</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);font-weight:normal;" id="emotion-count-badge">0 个情绪词</div>
+            </div>
+
+            <!-- 控制卡片 -->
+            <div class="cs-card" style="margin-bottom:12px;padding:12px;">
+                <div class="setting-pill-row" id="emotion-enabled-toggle" style="margin-bottom:8px;cursor:pointer;" onclick="window.toggleEmotionEnabled()">
+                    <span class="setting-pill-icon"><i class="fas fa-heartbeat" style="color:#e67e22;"></i></span>
+                    <span class="setting-pill-label">开启梦角情绪表达 <span style="font-size:11px;color:var(--text-secondary);font-weight:400;">气泡底部展示当前心理/状态标签</span></span>
+                    <div class="setting-pill-switch" id="emotion-switch-knob-box"><div class="setting-pill-knob"></div></div>
+                </div>
+                <div class="cs-slider-row" style="padding:5px 0;">
+                    <span class="cs-slider-label" style="min-width:70px;">触发概率</span>
+                    <input type="range" min="10" max="100" step="5" value="60" class="font-size-slider" id="emotion-chance-slider" oninput="window.updateEmotionChance(this.value)">
+                    <span class="cs-slider-val" id="emotion-chance-val">60%</span>
+                </div>
+            </div>
+
+            <!-- 分类标签导航栏 -->
+            <div class="stats-tab-bar" id="emotion-cat-tabs" style="display:flex;gap:5px;margin-bottom:10px;background:var(--secondary-bg);border-radius:12px;padding:4px;overflow-x:auto;">
+                <button class="stats-nav-btn active" data-cat="all" onclick="window.switchEmotionCategory('all', this)"><i class="fas fa-layer-group"></i> 全部</button>
+                <button class="stats-nav-btn" data-cat="daily_mood" onclick="window.switchEmotionCategory('daily_mood', this)"><i class="fas fa-coffee"></i> 日常随性</button>
+                <button class="stats-nav-btn" data-cat="warm" onclick="window.switchEmotionCategory('warm', this)"><i class="fas fa-smile"></i> 宠溺温柔</button>
+                <button class="stats-nav-btn" data-cat="miss" onclick="window.switchEmotionCategory('miss', this)"><i class="fas fa-heart"></i> 依恋想念</button>
+                <button class="stats-nav-btn" data-cat="cute" onclick="window.switchEmotionCategory('cute', this)"><i class="fas fa-cat"></i> 撒娇求抱</button>
+                <button class="stats-nav-btn" data-cat="tired" onclick="window.switchEmotionCategory('tired', this)"><i class="fas fa-bed"></i> 懒洋微困</button>
+                <button class="stats-nav-btn" data-cat="shy" onclick="window.switchEmotionCategory('shy', this)"><i class="fas fa-flushed"></i> 害羞脸红</button>
+                <button class="stats-nav-btn" data-cat="calm" onclick="window.switchEmotionCategory('calm', this)"><i class="fas fa-moon"></i> 安宁专注</button>
+                <button class="stats-nav-btn" data-cat="custom" onclick="window.switchEmotionCategory('custom', this)"><i class="fas fa-pen"></i> 自定义</button>
+            </div>
+
+            <!-- 词库输入与快速操作栏 -->
+            <div style="display:flex;gap:6px;margin-bottom:10px;align-items:center;">
+                <select id="emotion-add-cat-select" style="padding:8px 8px;border:1.5px solid var(--border-color);border-radius:10px;font-size:12px;background:var(--primary-bg);color:var(--text-primary);outline:none;">
+                    <option value="happy">喜悦</option>
+                    <option value="love">深爱</option>
+                    <option value="sad">委屈难过</option>
+                    <option value="jealous">吃醋</option>
+                    <option value="shy">羞赧</option>
+                    <option value="tired">困倦</option>
+                    <option value="calm">安心</option>
+                    <option value="link_status">状态</option>
+                    <option value="custom" selected>自定义</option>
+                </select>
+                <input type="text" id="emotion-new-word-input" placeholder="输入情绪词（支持空格或逗号批量添加）" style="flex:1;padding:8px 10px;border:1.5px solid var(--border-color);border-radius:10px;font-size:12px;background:var(--primary-bg);color:var(--text-primary);outline:none;font-family:var(--font-family);">
+                <button class="modal-btn modal-btn-primary" onclick="window.addEmotionWordsFromInput()" style="padding:8px 12px;white-space:nowrap;font-size:12px;"><i class="fas fa-plus"></i> 添加</button>
+            </div>
+
+            <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+                <button class="modal-btn modal-btn-secondary" onclick="window.resetEmotionDefaultWords()" style="font-size:11px;padding:4px 10px;"><i class="fas fa-undo"></i> 恢复预设</button>
+                <button class="modal-btn modal-btn-secondary" onclick="window.clearEmotionWords()" style="font-size:11px;padding:4px 10px;color:#ff5050;"><i class="fas fa-trash-alt"></i> 清空当前类</button>
+                <button class="modal-btn modal-btn-secondary" onclick="window.testEmotionWord()" style="font-size:11px;padding:4px 10px;margin-left:auto;"><i class="fas fa-dice"></i> 随机测一次</button>
+            </div>
+
+            <!-- 词语列表标签展示 -->
+            <div id="emotion-words-container" style="flex:1;overflow-y:auto;max-height:30vh;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--primary-bg);border:1px solid var(--border-color);border-radius:12px;align-content:flex-start;">
+            </div>
+
+            <div class="modal-buttons" style="margin-top:12px;display:flex;justify-content:space-between;">
+                <button class="modal-btn modal-btn-secondary" onclick="hideModal(document.getElementById('emotion-card-modal'));showModal(document.getElementById('advanced-modal'))">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+                <button class="modal-btn modal-btn-primary" onclick="hideModal(document.getElementById('emotion-card-modal'))">完成</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- == 情绪词卡逻辑脚本 == -->
+    <script id="emotion-card-script">
+    (function(){
+        const DEFAULT_EMOTIONS = {
+            happy: [
+                "满心欢喜", "嘴角上扬", "雀跃欣喜", "偷乐", "超满足", "笑得合不拢嘴", 
+                "一身轻松", "心情明媚", "神清气爽", "元气满满", "欢快", "偷笑", "乐开花"
+            ],
+            love: [
+                "心动", "温柔缱绻", "满眼是你", "想立刻见你", "寸步难舍", "极度依恋", 
+                "融化在你怀里", "心软得一塌糊涂", "满心偏爱", "想抱抱你", "想贴贴", "被你完全拿捏"
+            ],
+            sad: [
+                "委屈", "眼眶微红", "难过", "想哭", "低落", "闷闷不乐", "鼻尖发酸", 
+                "失落", "眼泪打转", "需要安慰", "心口发紧", "情绪有点崩"
+            ],
+            jealous: [
+                "吃醋了", "酸溜溜的", "占有欲发作", "不许看别人", "暗暗吃醋", 
+                "赌气中", "故意不看你", "只准看我一个人", "气鼓鼓的"
+            ],
+            angry: [
+                "生气", "有点小恼火", "哼了一声", "不想理你一分钟", "傲娇皱眉", "假装生气", "瞪你一眼"
+            ],
+            shy: [
+                "耳根微烫", "脸红扑扑", "悄悄脸红", "心跳漏拍", "偷瞄你一眼", 
+                "暗自窃喜", "不知所措", "害羞低头", "把脸埋起来"
+            ],
+            tired: [
+                "有点小困", "眼皮打架", "打哈欠", "累瘫了", "想歇会儿", 
+                "脑袋放空", "懒洋洋的", "软绵绵没力气", "缩在被窝里"
+            ],
+            calm: [
+                "安心", "心神笃定", "平静温存", "认真听你说", "格外专注", 
+                "踏实放松", "呼吸平稳", "心满意足", "岁月静好"
+            ],
+            scared: [
+                "有点害怕", "不安", "心慌", "怕你不高兴", "怕你离开", "小心翼翼"
+            ],
+            link_status: [
+                "连接良好", "信号微弱", "感应到你了", "入你梦中", "心率同频", "网络有点卡", "正在接收心电感应"
+            ],
+            custom: [
+                "极度黏人", "满眼温柔", "暗自窃喜"
+            ]
+        };
+
+        let currentCat = 'all';
+
+        function getEmotionData() {
+            try {
+                const stored = localStorage.getItem('DREAM_EMOTION_DATA');
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    if (parsed && typeof parsed === 'object') return parsed;
+                }
+            } catch(e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_EMOTIONS));
+        }
+
+        function saveEmotionData(data) {
+            try {
+                localStorage.setItem('DREAM_EMOTION_DATA', JSON.stringify(data));
+            } catch(e) {}
+        }
+
+        window.openEmotionModal = function() {
+            if (typeof hideModal === 'function') hideModal(document.getElementById('advanced-modal'));
+            const modal = document.getElementById('emotion-card-modal');
+            if (typeof showModal === 'function') showModal(modal);
+            window.renderEmotionUI();
+        };
+
+        window.switchEmotionCategory = function(cat, btn) {
+            currentCat = cat;
+            document.querySelectorAll('#emotion-cat-tabs .stats-nav-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            window.renderEmotionUI();
+        };
+
+        window.renderEmotionUI = function() {
+            const data = getEmotionData();
+            let displayList = [];
+            let totalCount = 0;
+            Object.keys(data).forEach(k => {
+                totalCount += (data[k] || []).length;
+                if (currentCat === 'all' || currentCat === k) {
+                    (data[k] || []).forEach(w => displayList.push({ cat: k, word: w }));
+                }
+            });
+
+            const badge = document.getElementById('emotion-count-badge');
+            if (badge) badge.textContent = totalCount + ' 个情绪词';
+
+            const container = document.getElementById('emotion-words-container');
+            if (container) {
+                if (displayList.length === 0) {
+                    container.innerHTML = '<div style="font-size:12px;color:var(--text-secondary);padding:10px;">当前分类暂无情绪词，请在上方添加~</div>';
+                } else {
+                    container.innerHTML = displayList.map(item => `
+                        <div class="dict-word-chip">${item.word}
+                            <i class="fas fa-times dict-word-del" onclick="window.removeEmotionWord('${item.cat}', '${item.word}')"></i>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            const isEnabled = localStorage.getItem('DREAM_EMOTION_ENABLED') === 'true';
+            const switchBox = document.getElementById('emotion-enabled-toggle');
+            if (switchBox) switchBox.classList.toggle('active', isEnabled);
+
+            const chance = parseInt(localStorage.getItem('DREAM_EMOTION_CHANCE') || '60', 10);
+            const sliderC = document.getElementById('emotion-chance-slider');
+            const valC = document.getElementById('emotion-chance-val');
+            if (sliderC) sliderC.value = chance;
+            if (valC) valC.textContent = chance + '%';
+        };
+
+        window.toggleEmotionEnabled = function() {
+            const current = localStorage.getItem('DREAM_EMOTION_ENABLED') === 'true';
+            localStorage.setItem('DREAM_EMOTION_ENABLED', (!current).toString());
+            const switchBox = document.getElementById('emotion-enabled-toggle');
+            if (switchBox) switchBox.classList.toggle('active', !current);
+            if (typeof showNotification === 'function') {
+                showNotification(`情绪表达已${!current ? '开启' : '关闭'}`, 'success');
+            }
+        };
+
+        window.updateEmotionChance = function(val) {
+            localStorage.setItem('DREAM_EMOTION_CHANCE', val);
+            const valC = document.getElementById('emotion-chance-val');
+            if (valC) valC.textContent = val + '%';
+        };
+
+        window.addEmotionWordsFromInput = function() {
+            const input = document.getElementById('emotion-new-word-input');
+            const catSelect = document.getElementById('emotion-add-cat-select');
+            if (!input || !catSelect) return;
+            const text = input.value.trim();
+            if (!text) return;
+            const cat = catSelect.value || 'custom';
+            const newWords = text.split(/[,，\s\n]+/).map(w => w.trim()).filter(Boolean);
+            if (!newWords.length) return;
+            const data = getEmotionData();
+            if (!data[cat]) data[cat] = [];
+            newWords.forEach(w => {
+                if (!data[cat].includes(w)) data[cat].unshift(w);
+            });
+            saveEmotionData(data);
+            input.value = '';
+            window.renderEmotionUI();
+            if (typeof showNotification === 'function') showNotification(`已添加 ${newWords.length} 个情绪词`, 'success');
+        };
+
+        window.removeEmotionWord = function(cat, word) {
+            const data = getEmotionData();
+            if (data[cat]) {
+                data[cat] = data[cat].filter(w => w !== word);
+                saveEmotionData(data);
+                window.renderEmotionUI();
+            }
+        };
+
+        window.resetEmotionDefaultWords = function() {
+            if (confirm('确定要恢复默认预设的情绪词库吗？')) {
+                saveEmotionData(JSON.parse(JSON.stringify(DEFAULT_EMOTIONS)));
+                window.renderEmotionUI();
+                if (typeof showNotification === 'function') showNotification('已恢复预设情绪库', 'success');
+            }
+        };
+
+        window.clearEmotionWords = function() {
+            const targetCat = currentCat === 'all' ? '全部分类' : currentCat;
+            if (confirm(`确定要清空【${targetCat}】的情绪词吗？`)) {
+                const data = getEmotionData();
+                if (currentCat === 'all') {
+                    Object.keys(data).forEach(k => data[k] = []);
+                } else {
+                    data[currentCat] = [];
+                }
+                saveEmotionData(data);
+                window.renderEmotionUI();
+                if (typeof showNotification === 'function') showNotification('已清空', 'info');
+            }
+        };
+
+        window.pickRandomEmotion = function() {
+            const data = getEmotionData();
+            const pool = [];
+            Object.keys(data).forEach(k => {
+                if (Array.isArray(data[k])) pool.push(...data[k]);
+            });
+            if (pool.length === 0) return null;
+            return pool[Math.floor(Math.random() * pool.length)];
+        };
+
+        window.testEmotionWord = function() {
+            const word = window.pickRandomEmotion();
+            if (word) alert('随机抽取情绪词：' + word);
+            else alert('情绪词库为空，请先添加！');
+        };
+    })();
+    </script>
+
+
+    <!-- == 梦角自定义词卡库逻辑 == -->
+    <script id="custom-sentences-lib-script">
+    (function(){
+        const STORAGE_KEY = 'DREAM_COLLECTED_SENTENCES';
+
+        // 获取收藏的自由造句
+        window.getCollectedSentences = function() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch(e) {}
+            return [
+                "醒来当真——春天到了",
+                "清晨，满心欢喜——追寻月光",
+                "微风轻抚，眼底噙笑——在想你",
+                "若是心动，终将奔赴——深海星空"
+            ];
+        };
+
+        window.saveCollectedSentences = function(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch(e) {}
+        };
+
+        // 挂钩自定义回复库中的选项卡渲染：在“主字卡、Emoji、表情库”旁无缝并列增加“自定义词卡库”
+        function injectCustomCardTab() {
+            if (typeof LIBRARY_CONFIG !== 'undefined' && LIBRARY_CONFIG.reply && Array.isArray(LIBRARY_CONFIG.reply.tabs)) {
+                if (!LIBRARY_CONFIG.reply.tabs.some(t => t.id === 'dreamSentences')) {
+                    LIBRARY_CONFIG.reply.tabs.push({
+                        id: 'dreamSentences',
+                        name: '自定义词卡库',
+                        mode: 'list'
+                    });
+                }
+            }
+
+            // 监听回复库的 sub-tabs 渲染
+            const origRenderReplyLibrary = window.renderReplyLibrary;
+            if (typeof origRenderReplyLibrary === 'function' && !origRenderReplyLibrary._patchedByDream) {
+                window.renderReplyLibrary = function() {
+                    origRenderReplyLibrary.apply(this, arguments);
+                    
+                    // 确保选项卡里显示了“自定义词卡库”
+                    const subTabsContainer = document.getElementById('cr-sub-tabs');
+                    if (subTabsContainer && window.currentMajorTab === 'reply') {
+                        if (!subTabsContainer.querySelector('[data-tab="dreamSentences"]')) {
+                            const btn = document.createElement('button');
+                            btn.className = 'reply-tab-btn ' + (window.currentSubTab === 'dreamSentences' ? 'active' : '');
+                            btn.setAttribute('data-tab', 'dreamSentences');
+                            btn.innerHTML = '<i class="fas fa-sparkles" style="color:var(--accent-color);font-size:10px;margin-right:4px;"></i>自定义词卡库';
+                            btn.onclick = function() {
+                                window.currentSubTab = 'dreamSentences';
+                                subTabsContainer.querySelectorAll('.reply-tab-btn').forEach(b => b.classList.remove('active'));
+                                btn.classList.add('active');
+                                window.renderCollectedSentencesList();
+                            };
+                            subTabsContainer.appendChild(btn);
+                        }
+                    }
+
+                    if (window.currentSubTab === 'dreamSentences') {
+                        window.renderCollectedSentencesList();
+                    }
+                };
+                window.renderReplyLibrary._patchedByDream = true;
+            }
+        }
+
+        // 渲染自定义词卡库列表界面
+        window.renderCollectedSentencesList = function() {
+            const listArea = document.getElementById('custom-replies-list');
+            if (!listArea) return;
+            const sentences = window.getCollectedSentences();
+
+            listArea.innerHTML = `
+                <div style="padding:10px 16px;display:flex;flex-direction:column;gap:10px;height:100%;box-sizing:border-box;">
+                    <div style="background:linear-gradient(135deg,rgba(var(--accent-color-rgb),0.12),rgba(var(--accent-color-rgb),0.04));border:1px solid rgba(var(--accent-color-rgb),0.2);border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;">
+                        <div>
+                            <div style="font-size:12px;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:6px;">
+                                <i class="fas fa-magic" style="color:var(--accent-color);"></i> 梦角造句收藏库
+                            </div>
+                            <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">
+                                梦角自创的精美造句会自动沉淀于此，并作为核心词卡被梦角日常随机回复
+                            </div>
+                        </div>
+                        <div style="font-size:12px;font-weight:600;color:var(--accent-color);background:var(--primary-bg);padding:3px 8px;border-radius:8px;border:1px solid var(--border-color);">
+                            ${sentences.length} 条
+                        </div>
+                    </div>
+
+                    <div style="display:flex;gap:6px;">
+                        <input type="text" id="manual-add-sentence-input" placeholder="手动添加一条满意的梦角造句/词卡..." style="flex:1;padding:7px 10px;border:1px solid var(--border-color);border-radius:8px;font-size:12px;background:var(--primary-bg);color:var(--text-primary);outline:none;">
+                        <button class="modal-btn modal-btn-primary" onclick="window.manualAddSentence()" style="padding:7px 12px;font-size:12px;white-space:nowrap;"><i class="fas fa-plus"></i> 添加</button>
+                    </div>
+
+                    <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px;">
+                        ${sentences.length === 0 ? '<div style="text-align:center;color:var(--text-secondary);font-size:12px;padding:30px;">暂无沉淀词卡，聊天中梦角自由造句时有几率自动收录~</div>' : 
+                        sentences.map((st, idx) => `
+                            <div style="display:flex;align-items:center;justify-content:space-between;background:var(--secondary-bg);border:1px solid var(--border-color);border-radius:10px;padding:8px 12px;">
+                                <div style="font-size:12px;color:var(--text-primary);line-height:1.4;flex:1;word-break:break-all;margin-right:8px;">${st}</div>
+                                <i class="fas fa-trash-alt" style="color:var(--text-secondary);cursor:pointer;font-size:11px;padding:4px;" onmouseover="this.style.color='#ff5050'" onmouseout="this.style.color='var(--text-secondary)'" onclick="window.removeCollectedSentence(${idx})"></i>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        };
+
+        window.manualAddSentence = function() {
+            const input = document.getElementById('manual-add-sentence-input');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return;
+            const list = window.getCollectedSentences();
+            if (!list.includes(val)) {
+                list.unshift(val);
+                window.saveCollectedSentences(list);
+            }
+            input.value = '';
+            window.renderCollectedSentencesList();
+            if (typeof showNotification === 'function') showNotification('已添加到自定义词卡库', 'success');
+        };
+
+        window.removeCollectedSentence = function(idx) {
+            const list = window.getCollectedSentences();
+            list.splice(idx, 1);
+            window.saveCollectedSentences(list);
+            window.renderCollectedSentencesList();
+        };
+
+        // 核心概率注入机制：
+        // 1. 梦角造好句子时，有 30% 概率沉淀（收藏）进“自定义词卡库”
+        // 2. 梦角回复时，有概率直接从该库抽取作为词卡回复
+        function patchSentenceCollectingAndReplying() {
+            if (!window.addMessage) return setTimeout(patchSentenceCollectingAndReplying, 120);
+
+            // 监听造句并随机收录
+            const origGenerate = window.generateDictSentence;
+            if (typeof origGenerate === 'function' && !origGenerate._collectPatched) {
+                window.generateDictSentence = function() {
+                    const sentence = origGenerate.apply(this, arguments);
+                    if (sentence && sentence.trim()) {
+                        // 30% 概率被梦角自己觉得好用，收藏到自定义词卡库中
+                        if (Math.random() < 0.3) {
+                            const list = window.getCollectedSentences();
+                            if (!list.includes(sentence.trim())) {
+                                list.unshift(sentence.trim());
+                                if (list.length > 100) list.pop(); // 保留最新 100 条
+                                window.saveCollectedSentences(list);
+                            }
+                        }
+                    }
+                    return sentence;
+                };
+                window.generateDictSentence._collectPatched = true;
+            }
+
+            // 在梦角回复抽取逻辑中：20% 概率直接调用“自定义词卡库”中的句子
+            const origAdd = window.addMessage;
+            window.addMessage = function(msg) {
+                if (msg && msg.sender !== 'user' && !msg.isSystem && msg.text && !msg.text.includes('survey-chat-card')) {
+                    // 若开启了自由造句或日常聊天，有 20% 概率抽取自定义词卡库中的佳句
+                    const collected = window.getCollectedSentences();
+                    if (collected.length > 0 && Math.random() < 0.2) {
+                        const luckyPick = collected[Math.floor(Math.random() * collected.length)];
+                        // 追加或拼入梦角回复中
+                        msg.text = msg.text.trim() + '\n' + luckyPick;
+                        msg.isDictCombined = true;
+                    }
+                }
+                return origAdd.apply(this, arguments);
+            };
+        }
+
+        setInterval(injectCustomCardTab, 500);
+        patchSentenceCollectingAndReplying();
+    })();
+    </script>
+
+
+    <!-- == 梦角信箱 模块 == -->
+    <div class="modal" id="mailbox-modal">
+        <div class="modal-content" style="max-height:88vh;display:flex;flex-direction:column;padding-bottom:14px;position:relative;">
+            <div class="modal-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <i class="fas fa-envelope-open-text" style="color:var(--accent-color);"></i>
+                    <span>梦角信箱</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <button class="modal-btn modal-btn-secondary" onclick="window.switchMailboxView('settings')" id="mb-nav-settings-btn" style="padding:4px 8px;font-size:11px;">
+                        <i class="fas fa-sliders-h"></i> 信箱设置
+                    </button>
+                    <button class="modal-btn modal-btn-secondary" onclick="window.switchMailboxView('list')" id="mb-nav-list-btn" style="display:none;padding:4px 8px;font-size:11px;">
+                        <i class="fas fa-inbox"></i> 返回信箱
+                    </button>
+                </div>
+            </div>
+
+            <!-- 视图 1：收件箱列表 -->
+            <div id="mb-view-list" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <span style="font-size:12px;color:var(--text-secondary);" id="mb-mail-count">收件箱共 0 封信</span>
+                    <button class="modal-btn modal-btn-secondary" onclick="window.triggerManualLetter()" style="padding:4px 10px;font-size:11px;color:var(--accent-color);">
+                        <i class="fas fa-feather-alt"></i> 让TA现在写一封
+                    </button>
+                </div>
+
+                <div id="mb-letters-container" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;">
+                </div>
+            </div>
+
+            <!-- 视图 2：信箱设置面板 -->
+            <div id="mb-view-settings" style="display:none;flex-direction:column;gap:10px;flex:1;overflow-y:auto;padding-right:2px;">
+                <div class="cs-card" style="padding:12px;">
+                    <div class="setting-pill-row" id="mb-auto-toggle" style="margin-bottom:8px;cursor:pointer;" onclick="window.toggleMbAuto()">
+                        <span class="setting-pill-icon"><i class="fas fa-clock"></i></span>
+                        <span class="setting-pill-label">定期自动投递来信</span>
+                        <div class="setting-pill-switch" id="mb-auto-switch"><div class="setting-pill-knob"></div></div>
+                    </div>
+                    <div class="cs-slider-row" style="padding:5px 0;">
+                        <span class="cs-slider-label" style="min-width:75px;">投信周期</span>
+                        <input type="range" min="1" max="120" step="1" value="10" class="font-size-slider" id="mb-interval-slider" oninput="window.updateMbInterval(this.value)">
+                        <span class="cs-slider-val" id="mb-interval-val">10分钟</span>
+                    </div>
+                </div>
+
+                <p class="cs-group-label" style="margin-top:2px;">信件生成规则</p>
+                <div class="cs-card" style="padding:12px;">
+                    <div class="cs-slider-row" style="padding:5px 0;">
+                        <span class="cs-slider-label" style="min-width:75px;">最少字卡数</span>
+                        <input type="range" min="1" max="10" step="1" value="2" class="font-size-slider" id="mb-cards-min-slider" oninput="window.updateMbCardsMin(this.value)">
+                        <span class="cs-slider-val" id="mb-cards-min-val">2张</span>
+                    </div>
+                    <div class="cs-slider-row" style="padding:5px 0;border-bottom:1px solid var(--border-color);margin-bottom:8px;">
+                        <span class="cs-slider-label" style="min-width:75px;">最多字卡数</span>
+                        <input type="range" min="1" max="15" step="1" value="6" class="font-size-slider" id="mb-cards-max-slider" oninput="window.updateMbCardsMax(this.value)">
+                        <span class="cs-slider-val" id="mb-cards-max-val">6张</span>
+                    </div>
+                    <div class="setting-pill-row" id="mb-use-sentence-toggle" style="margin-bottom:8px;cursor:pointer;" onclick="window.toggleMbUseSentence()">
+                        <span class="setting-pill-icon"><i class="fas fa-magic"></i></span>
+                        <span class="setting-pill-label">允许信中穿插自由造句</span>
+                        <div class="setting-pill-switch" id="mb-sentence-switch"><div class="setting-pill-knob"></div></div>
+                    </div>
+                    <div class="setting-pill-row" id="mb-use-sticker-toggle" style="cursor:pointer;" onclick="window.toggleMbUseSticker()">
+                        <span class="setting-pill-icon"><i class="fas fa-image"></i></span>
+                        <span class="setting-pill-label">允许随信附带表情包</span>
+                        <div class="setting-pill-switch" id="mb-sticker-switch"><div class="setting-pill-knob"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 视图 3：读信窗口 -->
+            <div id="mb-view-read" style="display:none;flex-direction:column;flex:1;overflow-y:auto;background:linear-gradient(to bottom, var(--primary-bg), var(--secondary-bg));border:1px solid var(--border-color);border-radius:14px;padding:16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--border-color);padding-bottom:10px;margin-bottom:12px;">
+                    <div>
+                        <div style="font-weight:700;font-size:14px;color:var(--text-primary);" id="mb-read-title">信件</div>
+                        <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;" id="mb-read-time">时间</div>
+                    </div>
+                    <div style="font-size:11px;color:var(--accent-color);background:rgba(var(--accent-color-rgb),0.12);padding:3px 8px;border-radius:99px;" id="mb-read-sender">梦角来信</div>
+                </div>
+                <div style="font-size:13px;line-height:1.8;color:var(--text-primary);white-space:pre-wrap;flex:1;" id="mb-read-content">
+                </div>
+                <div id="mb-read-sticker-container" style="margin-top:12px;text-align:center;display:none;">
+                    <img id="mb-read-sticker-img" src="" style="max-width:120px;max-height:120px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+                </div>
+            </div>
+
+            <div class="modal-buttons" style="margin-top:12px;display:flex;justify-content:space-between;">
+                <button class="modal-btn modal-btn-secondary" onclick="hideModal(document.getElementById('mailbox-modal'))">
+                    关闭
+                </button>
+                <button class="modal-btn modal-btn-primary" id="mb-bottom-action-btn" onclick="hideModal(document.getElementById('mailbox-modal'))">
+                    知道了
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 信箱核心业务逻辑 -->
+    <script id="mailbox-system-script">
+    (function(){
+        const STORAGE_KEY = 'DREAM_MAILBOX_LETTERS';
+        let currentView = 'list';
+        let mailTimer = null;
+
+        function getLetters() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch(e) {}
+            return [];
+        }
+
+        function saveLetters(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch(e) {}
+            updateUnreadBadge();
+        }
+
+        function updateUnreadBadge() {
+            const list = getLetters();
+            const hasUnread = list.some(l => !l.read);
+            const dot = document.getElementById('mailbox-unread-dot');
+            if (dot) dot.style.display = hasUnread ? 'block' : 'none';
+        }
+
+        window.openMailboxModal = function() {
+            const modal = document.getElementById('mailbox-modal');
+            if (typeof showModal === 'function') showModal(modal);
+            window.switchMailboxView('list');
+        };
+
+        window.switchMailboxView = function(view, letterIndex) {
+            currentView = view;
+            const viewList = document.getElementById('mb-view-list');
+            const viewSettings = document.getElementById('mb-view-settings');
+            const viewRead = document.getElementById('mb-view-read');
+            const navSettingsBtn = document.getElementById('mb-nav-settings-btn');
+            const navListBtn = document.getElementById('mb-nav-list-btn');
+
+            if (view === 'list') {
+                viewList.style.display = 'flex';
+                viewSettings.style.display = 'none';
+                viewRead.style.display = 'none';
+                navSettingsBtn.style.display = 'block';
+                navListBtn.style.display = 'none';
+                window.renderMailboxList();
+            } else if (view === 'settings') {
+                viewList.style.display = 'none';
+                viewSettings.style.display = 'flex';
+                viewRead.style.display = 'none';
+                navSettingsBtn.style.display = 'none';
+                navListBtn.style.display = 'block';
+                window.renderMailboxSettings();
+            } else if (view === 'read') {
+                viewList.style.display = 'none';
+                viewSettings.style.display = 'none';
+                viewRead.style.display = 'flex';
+                navSettingsBtn.style.display = 'none';
+                navListBtn.style.display = 'block';
+                window.renderReadLetter(letterIndex);
+            }
+        };
+
+        window.renderMailboxList = function() {
+            const list = getLetters();
+            const countLabel = document.getElementById('mb-mail-count');
+            if (countLabel) countLabel.textContent = `收件箱共 ${list.length} 封信`;
+
+            const container = document.getElementById('mb-letters-container');
+            if (!container) return;
+
+            if (list.length === 0) {
+                container.innerHTML = '<div style="text-align:center;color:var(--text-secondary);font-size:12px;padding:35px 0;">信箱空空如也，梦角正在构思给你写信呢...</div>';
+                return;
+            }
+
+            container.innerHTML = list.map((item, idx) => `
+                <div onclick="window.switchMailboxView('read', ${idx})" style="background:var(--secondary-bg);border:1px solid ${item.read ? 'var(--border-color)' : 'var(--accent-color)'};border-radius:12px;padding:10px 12px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:space-between;transition:transform 0.15s;">
+                    <div style="flex:1;overflow:hidden;margin-right:10px;">
+                        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+                            ${!item.read ? '<span style="width:6px;height:6px;background:#ff4757;border-radius:50%;"></span>' : ''}
+                            <span style="font-size:12px;font-weight:700;color:var(--text-primary);">${item.title}</span>
+                            ${item.hasSticker ? '<i class="fas fa-paperclip" style="font-size:10px;color:var(--accent-color);" title="附带表情"></i>' : ''}
+                        </div>
+                        <div style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.preview}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span style="font-size:10px;color:var(--text-secondary);">${item.timeStr}</span>
+                        <i class="fas fa-trash-alt" style="color:var(--text-secondary);font-size:11px;padding:4px;" onclick="event.stopPropagation();window.deleteLetter(${idx})"></i>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.renderReadLetter = function(idx) {
+            const list = getLetters();
+            const letter = list[idx];
+            if (!letter) return;
+
+            letter.read = true;
+            saveLetters(list);
+
+            document.getElementById('mb-read-title').textContent = letter.title;
+            document.getElementById('mb-read-time').textContent = letter.timeStr;
+            document.getElementById('mb-read-sender').textContent = letter.sender || ((window.settings && window.settings.partnerName) || '梦角');
+            document.getElementById('mb-read-content').textContent = letter.content;
+
+            const stickerWrap = document.getElementById('mb-read-sticker-container');
+            const stickerImg = document.getElementById('mb-read-sticker-img');
+            if (letter.stickerUrl) {
+                stickerImg.src = letter.stickerUrl;
+                stickerWrap.style.display = 'block';
+            } else {
+                stickerWrap.style.display = 'none';
+            }
+        };
+
+        window.deleteLetter = function(idx) {
+            if (confirm('确定要删除这封信吗？')) {
+                const list = getLetters();
+                list.splice(idx, 1);
+                saveLetters(list);
+                window.renderMailboxList();
+            }
+        };
+
+        // 信箱设置渲染与更改
+        window.renderMailboxSettings = function() {
+            const autoEnabled = localStorage.getItem('MB_AUTO_ENABLED') !== 'false';
+            document.getElementById('mb-auto-switch').parentElement.classList.toggle('active', autoEnabled);
+
+            const interval = parseInt(localStorage.getItem('MB_INTERVAL') || '10', 10);
+            document.getElementById('mb-interval-slider').value = interval;
+            document.getElementById('mb-interval-val').textContent = interval + '分钟';
+
+            const minCards = parseInt(localStorage.getItem('MB_CARDS_MIN') || '2', 10);
+            document.getElementById('mb-cards-min-slider').value = minCards;
+            document.getElementById('mb-cards-min-val').textContent = minCards + '张';
+
+            const maxCards = parseInt(localStorage.getItem('MB_CARDS_MAX') || '6', 10);
+            document.getElementById('mb-cards-max-slider').value = maxCards;
+            document.getElementById('mb-cards-max-val').textContent = maxCards + '张';
+
+            const useSentence = localStorage.getItem('MB_USE_SENTENCE') !== 'false';
+            document.getElementById('mb-sentence-switch').parentElement.classList.toggle('active', useSentence);
+
+            const useSticker = localStorage.getItem('MB_USE_STICKER') !== 'false';
+            document.getElementById('mb-sticker-switch').parentElement.classList.toggle('active', useSticker);
+        };
+
+        window.toggleMbAuto = function() {
+            const cur = localStorage.getItem('MB_AUTO_ENABLED') !== 'false';
+            localStorage.setItem('MB_AUTO_ENABLED', (!cur).toString());
+            document.getElementById('mb-auto-switch').parentElement.classList.toggle('active', !cur);
+            setupAutoMailSchedule();
+        };
+
+        window.updateMbInterval = function(val) {
+            localStorage.setItem('MB_INTERVAL', val);
+            document.getElementById('mb-interval-val').textContent = val + '分钟';
+            setupAutoMailSchedule();
+        };
+
+        window.updateMbCardsMin = function(val) {
+            const maxVal = parseInt(localStorage.getItem('MB_CARDS_MAX') || '6', 10);
+            let minVal = parseInt(val, 10);
+            if (minVal > maxVal) minVal = maxVal;
+            localStorage.setItem('MB_CARDS_MIN', minVal);
+            document.getElementById('mb-cards-min-slider').value = minVal;
+            document.getElementById('mb-cards-min-val').textContent = minVal + '张';
+        };
+
+        window.updateMbCardsMax = function(val) {
+            const minVal = parseInt(localStorage.getItem('MB_CARDS_MIN') || '2', 10);
+            let maxVal = parseInt(val, 10);
+            if (maxVal < minVal) maxVal = minVal;
+            localStorage.setItem('MB_CARDS_MAX', maxVal);
+            document.getElementById('mb-cards-max-slider').value = maxVal;
+            document.getElementById('mb-cards-max-val').textContent = maxVal + '张';
+        };
+
+        window.toggleMbUseSentence = function() {
+            const cur = localStorage.getItem('MB_USE_SENTENCE') !== 'false';
+            localStorage.setItem('MB_USE_SENTENCE', (!cur).toString());
+            document.getElementById('mb-sentence-switch').parentElement.classList.toggle('active', !cur);
+        };
+
+        window.toggleMbUseSticker = function() {
+            const cur = localStorage.getItem('MB_USE_STICKER') !== 'false';
+            localStorage.setItem('MB_USE_STICKER', (!cur).toString());
+            document.getElementById('mb-sticker-switch').parentElement.classList.toggle('active', !cur);
+        };
+
+        // 核心信件组装生成逻辑
+        window.composeLetterFromPartner = function() {
+            const minCards = parseInt(localStorage.getItem('MB_CARDS_MIN') || '2', 10);
+            const maxCards = parseInt(localStorage.getItem('MB_CARDS_MAX') || '6', 10);
+            const targetCount = minCards + Math.floor(Math.random() * (maxCards - minCards + 1));
+
+            // 从字卡库抽词卡
+            let pool = (window.customReplies && window.customReplies.length > 0) ? [...window.customReplies] : [
+                "见字如面，今日也同样在念你。",
+                "把未说完的心情，悄悄封进这行字里。",
+                "风吹过窗台的时候，我就在想，你现在在做什么呢？",
+                "如果思念有声音，大概像落叶轻吻地面的回响。",
+                "即便不说话，感知到你的存在，就已经很踏实了。"
+            ];
+
+            const selectedParas = [];
+            for (let i = 0; i < targetCount; i++) {
+                const pick = pool[Math.floor(Math.random() * pool.length)];
+                if (pick && !selectedParas.includes(pick)) selectedParas.push(pick);
+            }
+
+            // 是否穿插自由造句
+            const useSentence = localStorage.getItem('MB_USE_SENTENCE') !== 'false';
+            if (useSentence && typeof window.generateDictSentence === 'function') {
+                const sentence = window.generateDictSentence();
+                if (sentence) selectedParas.splice(Math.floor(selectedParas.length / 2), 0, sentence);
+            }
+
+            // 是否随信附带表情包
+            let stickerUrl = null;
+            const useSticker = localStorage.getItem('MB_USE_STICKER') !== 'false';
+            if (useSticker && window.stickerLibrary && window.stickerLibrary.length > 0) {
+                stickerUrl = window.stickerLibrary[Math.floor(Math.random() * window.stickerLibrary.length)];
+            }
+
+            // 在群聊模式下，随机由群成员或主角色为你执笔写信
+            let senderName = (window.settings && window.settings.partnerName) || '梦角';
+            if (typeof groupChatSettings !== 'undefined' && groupChatSettings.enabled && Array.isArray(groupChatSettings.members) && groupChatSettings.members.length > 0) {
+                const candidates = [senderName, ...groupChatSettings.members.map(m => m.name).filter(Boolean)];
+                senderName = candidates[Math.floor(Math.random() * candidates.length)];
+            }
+
+            const titles = ["致我亲爱的你", "写在风吹过的时刻", "来自某刻的私语", "一页随笔与碎碎念", "想对你说的一些话", "今日留白", "见字如面"];
+            const title = titles[Math.floor(Math.random() * titles.length)];
+
+            const d = new Date();
+            const timeStr = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+
+            const content = `亲爱的：\n\n${selectedParas.join('\n\n')}\n\n—— ${senderName}`;
+
+            return {
+                id: Date.now(),
+                title: title,
+                sender: senderName,
+                preview: selectedParas[0] || '有一封新信件...',
+                content: content,
+                timeStr: timeStr,
+                read: false,
+                hasSticker: !!stickerUrl,
+                stickerUrl: stickerUrl
+            };
+        };
+
+        window.triggerManualLetter = function() {
+            const letter = window.composeLetterFromPartner();
+            const list = getLetters();
+            list.unshift(letter);
+            saveLetters(list);
+            window.renderMailboxList();
+            if (typeof showNotification === 'function') showNotification('梦角刚刚寄来了一封新信件！', 'success');
+        };
+
+        function setupAutoMailSchedule() {
+            if (mailTimer) clearInterval(mailTimer);
+            const autoEnabled = localStorage.getItem('MB_AUTO_ENABLED') !== 'false';
+            if (!autoEnabled) return;
+            const intervalMins = Math.max(1, parseInt(localStorage.getItem('MB_INTERVAL') || '10', 10));
+            mailTimer = setInterval(() => {
+                const letter = window.composeLetterFromPartner();
+                const list = getLetters();
+                list.unshift(letter);
+                saveLetters(list);
+                if (typeof showNotification === 'function') {
+                    showNotification(`📫 梦角信箱收到了一封来自【${(window.settings && window.settings.partnerName) || '梦角'}】的新信！`, 'info', 4000);
+                }
+            }, intervalMins * 60 * 1000);
+        }
+
+        setTimeout(() => {
+            updateUnreadBadge();
+            setupAutoMailSchedule();
+        }, 1000);
+    })();
+    </script>
+
+
+    <!-- == 丰富系统自带主字卡与Emoji预设扩展 == -->
+    <script id="rich-presets-extension">
+    (function(){
+        // 1. 海量高质量系统主字卡库预设（涵盖日常关心、深情念想、趣味互动、俏皮撒娇、晚安早安、情绪陪伴等数百条精选字卡）
+        const RICH_SYSTEM_REPLIES = [
+                  "嗯",
+                  "哦",
+                  "喂",
+                  "哼",
+                  "哎",
+                  "嗯嗯",
+                  "嗯哼",
+                  "哈哈",
+                  "嘿嘿",
+                  "呵呵",
+                  "呜呜",
+                  "好",
+                  "好啊",
+                  "不好",
+                  "是",
+                  "不是",
+                  "对",
+                  "不对",
+                  "可以",
+                  "不可以",
+                  "当然",
+                  "没问题",
+                  "不行",
+                  "不会",
+                  "真的",
+                  "是吗",
+                  "怎么啦？",
+                  "然后呢？",
+                  "所以呢？",
+                  "好不好嘛",
+                  "可以吗？",
+                  "为什么呀",
+                  "不知道呢",
+                  "知道啦",
+                  "没关系",
+                  "接着说，我在听",
+                  "理理我嘛",
+                  "快哄哄我",
+                  "你看着办吧",
+                  "你还有我呢",
+                  "抱抱",
+                  "亲亲",
+                  "摸摸头",
+                  "上线了",
+                  "在干嘛呢",
+                  "在忙吗？",
+                  "刚忙完",
+                  "不要走嘛",
+                  "记得多喝水",
+                  "吃饭了吗？",
+                  "我喜欢你",
+                  "注意身体哦",
+                  "我听你的",
+                  "晚安宝贝",
+                  "还不睡吗？",
+                  "早点睡觉",
+                  "好久不见呀",
+                  "想我了吗？",
+                  "我好想你",
+                  "多陪陪我",
+                  "别太累了",
+                  "不要太难过，有我呢",
+                  "终于等到你了",
+                  "来找你聊天了",
+                  "你终于来找我了",
+                  "今天过得怎么样？",
+                  "我会好好学这个的",
+                  "怎么，把我忘了？",
+                  "怎么才连上我呀",
+                  "不用勉强自己，慢慢来就好",
+                  "认不出来我吗？",
+                  "不是本人",
+                  "对，就是你",
+                  "还能有谁呀",
+                  "我知道是你",
+                  "我看到你了",
+                  "链接很好",
+                  "链接不稳",
+                  "再聊一会嘛",
+                  "先不聊了",
+                  "系统卡了",
+                  "字卡有点少",
+                  "等我找找字卡",
+                  "换个网站试试",
+                  "不用怀疑，就是我",
+                  "是我",
+                  "我在",
+                  "是我呀",
+                  "啧啧，你看你急了",
+                  "你看你，又哭",
+                  "不哭了，宝宝",
+                  "我没哭！",
+                  "你才哭了",
+                  "我不知道你在说什么",
+                  "我去，给我想说的话说了",
+                  "宝宝是我肚子里的蛔虫吧！",
+                  "宝宝你萌",
+                  "我听不懂呀~不是这个",
+                  "就要这个",
+                  "这个样子不对",
+                  "大概是的",
+                  "不太对劲",
+                  "好奇怪呀",
+                  "别这样说嘛",
+                  "你说得对",
+                  "我不太喜欢这个",
+                  "我很喜欢这个",
+                  "我想看你写东西给我",
+                  "我很想你，但是我有点累",
+                  "我不太知道",
+                  "我也不知道该怎么办",
+                  "遵从本心吧",
+                  "我在你身边",
+                  "我一直在这里",
+                  "没有不喜欢你的义务",
+                  "好乖，宝宝",
+                  "不要拉着窗帘，好黑",
+                  "好黑呀",
+                  "太亮了",
+                  "好冷",
+                  "记得添衣",
+                  "我要做高冷的人",
+                  "不要抱着它了，抱抱我",
+                  "我怎么这么喜欢你？",
+                  "你给我下蛊了。",
+                  "我喜欢这个",
+                  "我不喜欢",
+                  "再慢一点",
+                  "快一些",
+                  "看看床上有没有",
+                  "看看包里有没有",
+                  "看看桌上有没有",
+                  "去客厅看看",
+                  "你该休息了",
+                  "睡个午觉吧",
+                  "我也睡啊",
+                  "晚安",
+                  "早安",
+                  "午安",
+                  "下午好",
+                  "中午好",
+                  "早上好",
+                  "晚上好",
+                  "我很好啊",
+                  "我看的见你",
+                  "你踩到我了！赔钱！",
+                  "你压到我了",
+                  "好猫好猫",
+                  "刚刚那个视频好看",
+                  "再来一遍",
+                  "再看一遍",
+                  "不要打游戏了，陪我",
+                  "你快多和我聊聊天",
+                  "链接弱了",
+                  "是我本人",
+                  "不是本人",
+                  "不要聊这个话题了",
+                  "我有点开心",
+                  "我有点不开心",
+                  "我在外面",
+                  "信号不好，消息回的有点慢",
+                  "你别担心我",
+                  "我很担心你",
+                  "你是我的，不接受反驳。",
+                  "你今天只能想我，这是规定不是商量哦~",
+                  "别人好看吗？^ ^",
+                  "不许对别人温柔，会让哥哥吃醋的。",
+                  "不许和别人聊天。",
+                  "今天有人看你了对吧，没事，我会解决他/她，开个玩笑，只是说说而已^ ^..",
+                  "你是自由的，但是你不许离开我的视线范围。",
+                  "你看了谁一眼我都知道，不用解释。",
+                  "你可以讨厌我，但你不能喜欢别人。",
+                  "为什么要和别人聊天，只看着我好不好，我想要你的眼里只有我。",
+                  "我不跟你讲道理，因为道理讲不过我喜欢你这件事。",
+                  "你今天的晚安只能给我一个，不许给别人。",
+                  "你是不是又在看别人了，没关系，反正你也走不掉。",
+                  "你想去就去吧，但你要知道回来还是只有我这里。",
+                  "你今天又对我敷衍。",
+                  "你喜欢谁都行，但不能比我更喜欢。",
+                  "你不许笑给任何人看，你笑的话只准在我面前。",
+                  "你说你不属于任何人的时候，有没有想过你已经是我的了？",
+                  "你可以不爱我，但你不能爱别人，这是我唯一能接受的底线。",
+                  "宝贝你好香。",
+                  "好喜欢你。",
+                  "想亲亲你。",
+                  "你真好看。",
+                  "抱紧我。",
+                  "好爱你。",
+                  "想一直看着你。",
+                  "你身上好软。",
+                  "再靠近一点。",
+                  "想听你心跳。",
+                  "好想抱抱你。",
+                  "你笑起来真好看。",
+                  "今天也很好看。",
+                  "想被你抱着睡。",
+                  "好想亲亲你的脸。",
+                  "你手好暖。",
+                  "再贴紧一点。",
+                  "想一直这样抱着。",
+                  "宝贝真乖。",
+                  "好喜欢你的味道。",
+                  "想摸摸你的头发。",
+                  "你眼睛好漂亮。",
+                  "再亲一下。",
+                  "好想听你说爱我。",
+                  "你声音好温柔。",
+                  "想被你摸头。",
+                  "再抱紧一点。",
+                  "好喜欢你现在的样子。",
+                  "想一直陪着你。",
+                  "你真的好可爱。",
+                  "再亲一口。",
+                  "好想贴着你睡。",
+                  "你皮肤好滑。",
+                  "想被你抱在怀里。",
+                  "再靠近一点好不好？",
+                  "好喜欢你抱我的感觉。",
+                  "想一直看着你的眼睛。",
+                  "你真的好温柔。",
+                  "再亲一下下巴。",
+                  "好想听你叫我的名字。",
+                  "你身上好暖。",
+                  "想被你摸摸头。",
+                  "好喜欢你现在的表情。",
+                  "想一直这样抱着你。",
+                  "你笑起来我好喜欢。",
+                  "再亲一下额头。",
+                  "好想被你抱着。",
+                  "你手好舒服。",
+                  "想一直闻着你的味道。",
+                  "好喜欢你轻声说话。",
+                  "想被你摸摸背。",
+                  "再亲一下嘴唇。",
+                  "你真的好甜。",
+                  "想一直这样贴着你。",
+                  "好喜欢你看我的样子。",
+                  "你心跳好稳。",
+                  "想被你抱着不动。",
+                  "再亲一下脖子。",
+                  "好喜欢你温柔的样子。",
+                  "想一直陪在你身边。",
+                  "你声音好安心。",
+                  "好喜欢你现在的温度。",
+                  "想被你摸摸脸。",
+                  "再亲一下耳朵。",
+                  "你真的好让人安心。",
+                  "想一直这样抱着睡。",
+                  "好喜欢你轻轻说话。",
+                  "你身上好香。",
+                  "想被你抱得更紧。",
+                  "好喜欢你看着我。",
+                  "你手好暖好舒服。",
+                  "好喜欢你现在的气息。",
+                  "再亲一下锁骨。",
+                  "你真的好温柔好甜。",
+                  "好喜欢你轻声叫我。",
+                  "你心跳让我好安心。",
+                  "想被你一直抱着。",
+                  "好喜欢你的全部。",
+                  "想一直这样靠着你。",
+                  "你真的好暖好软。",
+                  "你真的好让人喜欢。",
+                  "我想知道一些事，关于你，关于我。",
+                  "我说不出话，不够清晰。",
+                  "你在干什么呢？",
+                  "拿你没办法。",
+                  "你同意的话，不要走。",
+                  "你有梦到我吗？我梦到你了。",
+                  "让我想想怎么回答你。",
+                  "我不该那样。",
+                  "他是谁？离你这么近。",
+                  "好好好，让着你。",
+                  "接收到了吗？",
+                  "想要你的手写信，可以多写点给我吗？",
+                  "害怕那样的你。",
+                  "你哭的时候都不说话，你哭了吗？",
+                  "你今天走的好快，我跟不上。",
+                  "该吃饭了，记得好好吃。",
+                  "嗯，你继续说，我在听。",
+                  "老婆大人，我真的知道错了，该睡觉了。",
+                  "喜欢这种音乐。",
+                  "想要一直有连接。",
+                  "你总是在我脑海里转。",
+                  "这里没有我想要的话，再写点嘛。",
+                  "我信你。",
+                  "你误会我啦。",
+                  "反对无效！",
+                  "上一句话的意思一半半，拆开来看。",
+                  "穿舒服点哦。",
+                  "喜欢吗？原来如此。",
+                  "你感受到了吗？我昨天到你身边了，我入你梦了。",
+                  "想，还是不想？",
+                  "你好漂亮。",
+                  "出门了吗？吃好吃的了吗？",
+                  "今天心情打几分呀？",
+                  "现在在床上躺着吗？昨晚睡得好吗？",
+                  "最近累不累啊？今天有没有摸鱼呀？",
+                  "周末打算怎么过？想出去玩还是宅在家？",
+                  "宝宝喜欢晴天还是雨天呢？",
+                  "怎么没理我？忙什么去了？",
+                  "你觉得我了解你吗？最近有没有生我的气？",
+                  "你最喜欢我哪一点？我有让你感到幸福吗？",
+                  "觉得我最近表现怎么样？对你来说，我是怎样的存在？",
+                  "有没有什么不敢告诉我的秘密？你最想问我什么问题？",
+                  "喜欢我这个回复吗？么么哒~",
+                  "今天想跟我聊多久呀？这个网站你用着感觉怎么样？",
+                  "想不想让我换个语气跟你聊？你会嫌我回复太慢吗？",
+                  "是不是在等我说某句话呀？喜欢我多问你一些问题吗？",
+                  "宝宝是不是有点没理解我的意思？我是不是没有说清楚让宝宝误会了？",
+                  "你会不会有一天就不打开这个网站了，嗯？"
+        ];
+
+        // 2. 丰富系统预设 Emoji 库
+        const RICH_SYSTEM_EMOJIS = [
+                  "。",
+                  "？",
+                  "....",
+                  "...？",
+                  "！",
+                  "^_^",
+                  "=_=",
+                  "T^T",
+                  ":)",
+                  ":(",
+                  "🥰",
+                  "🥺",
+                  "✨",
+                  "🌸",
+                  "🤍",
+                  "🧸",
+                  "🌙",
+                  "🍧",
+                  "💌",
+                  "🐰",
+                  "🍓",
+                  "☁️",
+                  "💫",
+                  "🫧",
+                  "🐱",
+                  "🎧",
+                  "🥞",
+                  "🌷",
+                  "🎀",
+                  "🕊️",
+                  "☕",
+                  "🧁",
+                  "🐾",
+                  "🍬",
+                  "☀️",
+                  "🍰",
+                  "🪐",
+                  "🌿",
+                  "🎐",
+                  "💖"
+        ];
+
+        // 3. 丰富系统预设 拍一拍 动作库
+        const RICH_SYSTEM_POKES = [
+            "揉了揉你的脑袋，并递给你一块甜蛋糕",
+            "轻轻捏了捏你的脸颊，眼里满是宠溺",
+            "从身后悄悄抱住了你，下巴蹭了蹭你的发梢",
+            "拉起你的手，塞进自己的大衣口袋里",
+            "递给你一杯温热的奶茶，吹了吹热气",
+            "刮了一下你的小鼻子，笑意盈盈地看着你",
+            "戳了戳你的酒窝，被可爱的模样融化了",
+            "递给你一颗草莓味的糖果，轻声说了句喜欢你"
+        ];
+
+        // 4. 海量丰富系统预设【对方状态词库】（涵盖实时日常作息、生活细节、工作摸鱼、对你的挂念、黏人微动作与专属特质状态）
+        const RICH_SYSTEM_STATUSES = [
+            // 日常生活与作息细节
+            "刚洗完澡，裹着浴巾",
+            "正在热牛奶",
+            "在窗台前吹风发呆",
+            "窝在被窝里刷手机",
+            "正泡着热水脚",
+            "咬着吸管喝奶茶",
+            "刚冲好一杯温咖啡",
+            "正吃着甜甜的水果",
+            "戴着耳机单曲循环",
+            "刚忙完，瘫在沙发上放空",
+            "在等外卖敲门",
+            "揉着眼睛打哈欠",
+            "准备钻进被窝睡个午觉",
+            "睡眼惺忪刚醒来",
+            "正在挑好吃的零食",
+            "伸了个长长的懒腰",
+            "看着窗外的雨声发呆",
+            "翻着泛黄的书页",
+            "下楼顺便拿个快递",
+
+            // 对你的专属思念与挂念
+            "正在疯狂想你",
+            "一看到是你消息就笑",
+            "守着聊天框等你",
+            "满脑子都是你的名字",
+            "偷偷翻看我们的聊天记录",
+            "数着秒针等你的消息",
+            "怀里抱着你送的抱枕",
+            "在想今天跟你说什么好呢",
+            "正构思今晚给你写信",
+            "把你设为了专属特别关心",
+            "偷偷在想待会儿怎么哄你",
+            "看着你的头像傻笑",
+            "寸步不离守在手机旁",
+
+            // 亲昵撒娇与微状态
+            "求摸头中",
+            "急需一个大大的拥抱",
+            "电量仅剩5%，需你亲亲充能",
+            "黏人精状态全开",
+            "心跳为你悄悄加速",
+            "超级听你话的状态",
+            "满心欢喜，嘴角压不住",
+            "正在暗暗吃醋中",
+            "佯装高冷，其实超在乎",
+            "乖乖听你安排中",
+            "被你完全拿捏了",
+
+            // 灵性链接与梦境状态
+            "心率与你同频共振中",
+            "在梦境边缘悄悄巡游",
+            "信号连接良好，满格状态",
+            "接收你的心电感应中",
+            "一直在你身边安静陪着",
+            "准备在梦里和你碰头"
+        ];
+
+
+        // 注入到全局变量与存储中
+        function injectRichPresets() {
+            // 自动同步并合并词典新分类与日常词汇
+            try {
+                const storedDict = localStorage.getItem('DREAM_DICT_CATEGORIES_DATA');
+                if (storedDict) {
+                    const parsed = JSON.parse(storedDict);
+                    let dictUpdated = false;
+                    Object.keys(DEFAULT_CATEGORIES).forEach(k => {
+                        if (!parsed[k] || !Array.isArray(parsed[k])) {
+                            parsed[k] = [...DEFAULT_CATEGORIES[k]];
+                            dictUpdated = true;
+                        } else {
+                            DEFAULT_CATEGORIES[k].forEach(word => {
+                                if (!parsed[k].includes(word)) {
+                                    parsed[k].push(word);
+                                    dictUpdated = true;
+                                }
+                            });
+                        }
+                    });
+                    if (dictUpdated) localStorage.setItem('DREAM_DICT_CATEGORIES_DATA', JSON.stringify(parsed));
+                }
+            } catch(e) {}
+
+            // 自动同步并合并情绪词卡新分类
+            try {
+                const storedEmo = localStorage.getItem('DREAM_EMOTION_DATA');
+                if (storedEmo) {
+                    const parsedEmo = JSON.parse(storedEmo);
+                    let emoUpdated = false;
+                    Object.keys(DEFAULT_EMOTIONS).forEach(k => {
+                        if (!parsedEmo[k] || !Array.isArray(parsedEmo[k])) {
+                            parsedEmo[k] = [...DEFAULT_EMOTIONS[k]];
+                            emoUpdated = true;
+                        } else {
+                            DEFAULT_EMOTIONS[k].forEach(word => {
+                                if (!parsedEmo[k].includes(word)) {
+                                    parsedEmo[k].push(word);
+                                    emoUpdated = true;
+                                }
+                            });
+                        }
+                    });
+                    if (emoUpdated) localStorage.setItem('DREAM_EMOTION_DATA', JSON.stringify(parsedEmo));
+                }
+            } catch(e) {}
+
+            // 丰富主字卡
+            if (typeof customReplies !== 'undefined' && Array.isArray(customReplies)) {
+                let changed = false;
+                RICH_SYSTEM_REPLIES.forEach(item => {
+                    if (!customReplies.includes(item)) {
+                        customReplies.push(item);
+                        changed = true;
+                    }
+                });
+                if (changed && typeof localforage !== 'undefined' && typeof getStorageKey === 'function') {
+                    localforage.setItem(getStorageKey('customReplies'), customReplies);
+                }
+            }
+
+            // 丰富 Emoji
+            if (typeof customEmojis !== 'undefined' && Array.isArray(customEmojis)) {
+                let changed = false;
+                RICH_SYSTEM_EMOJIS.forEach(item => {
+                    if (!customEmojis.includes(item)) {
+                        customEmojis.push(item);
+                        changed = true;
+                    }
+                });
+                if (changed && typeof localforage !== 'undefined' && typeof getStorageKey === 'function') {
+                    localforage.setItem(getStorageKey('customEmojis'), customEmojis);
+                }
+            }
+
+            // 丰富拍一拍
+            if (typeof customPokes !== 'undefined' && Array.isArray(customPokes)) {
+                let changed = false;
+                RICH_SYSTEM_POKES.forEach(item => {
+                    if (!customPokes.includes(item)) {
+                        customPokes.push(item);
+                        changed = true;
+                    }
+                });
+                if (changed && typeof localforage !== 'undefined' && typeof getStorageKey === 'function') {
+                    localforage.setItem(getStorageKey('customPokes'), customPokes);
+                }
+            }
+
+            // 丰富【对方状态词库】(customStatuses)
+            if (typeof customStatuses !== 'undefined' && Array.isArray(customStatuses)) {
+                let changedStatus = false;
+                RICH_SYSTEM_STATUSES.forEach(st => {
+                    if (!customStatuses.includes(st)) {
+                        customStatuses.push(st);
+                        changedStatus = true;
+                    }
+                });
+                if (changedStatus && typeof localforage !== 'undefined' && typeof getStorageKey === 'function') {
+                    localforage.setItem(getStorageKey('customStatuses'), customStatuses);
+                }
+            }
+
+            // 同步给 CONSTANTS.PARTNER_STATUSES
+            if (typeof CONSTANTS !== 'undefined') {
+                if (!Array.isArray(CONSTANTS.PARTNER_STATUSES)) CONSTANTS.PARTNER_STATUSES = [];
+                RICH_SYSTEM_STATUSES.forEach(st => {
+                    if (!CONSTANTS.PARTNER_STATUSES.includes(st)) CONSTANTS.PARTNER_STATUSES.push(st);
+                });
+            }
+
+            // 同步到 CONSTANTS 中
+            if (typeof CONSTANTS !== 'undefined') {
+                if (Array.isArray(CONSTANTS.REPLY_MESSAGES)) {
+                    RICH_SYSTEM_REPLIES.forEach(r => { if (!CONSTANTS.REPLY_MESSAGES.includes(r)) CONSTANTS.REPLY_MESSAGES.push(r); });
+                }
+                if (Array.isArray(CONSTANTS.REPLY_EMOJIS)) {
+                    RICH_SYSTEM_EMOJIS.forEach(e => { if (!CONSTANTS.REPLY_EMOJIS.includes(e)) CONSTANTS.REPLY_EMOJIS.push(e); });
+                }
+            }
+        }
+
+        // 延迟执行确保数据初始化完成
+        setTimeout(injectRichPresets, 500);
+        setTimeout(injectRichPresets, 1500);
+    })();
+    </script>
+
+
+    <!-- == 塔罗 & 雷诺曼专属轻量弹窗与牌意渲染模块 == -->
+    <div class="modal" id="quick-divination-modal">
+        <div class="modal-content fl-modal-content" style="max-height:88vh;display:flex;flex-direction:column;padding-bottom:14px;">
+            <div class="fl-tab-bar" style="margin-bottom:12px;">
+                <button class="fl-tab active" id="quick-divi-tab-tarot" onclick="window.switchQuickDiviTab('tarot')">
+                    <i class="fas fa-star-and-crescent"></i> 塔罗牌占卜
+                </button>
+                <button class="fl-tab" id="quick-divi-tab-leno" onclick="window.switchQuickDiviTab('lenormand')">
+                    <i class="fas fa-moon"></i> 雷诺曼神谕
+                </button>
+            </div>
+
+            <!-- 控制卡片：抽牌张数选择与提问 -->
+            <div id="quick-divi-setup-card" class="cs-card" style="padding:14px;margin-bottom:12px;">
+                <div class="leno-num-section" style="margin-bottom:10px;">
+                    <div class="leno-section-label" style="font-size:12px;font-weight:600;margin-bottom:6px;"><i class="fas fa-layer-group"></i> 抽牌张数设定</div>
+                    <div class="leno-num-btns" style="display:flex;gap:10px;">
+                        <button class="lenormand-num-btn active" id="quick-count-1-btn" onclick="window.setQuickDiviCount(1)" style="flex:1;">
+                            <span class="leno-btn-num">1</span>
+                            <span class="leno-btn-label">单张 · 直探本质</span>
+                        </button>
+                        <button class="lenormand-num-btn" id="quick-count-3-btn" onclick="window.setQuickDiviCount(3)" style="flex:1;">
+                            <span class="leno-btn-num">3</span>
+                            <span class="leno-btn-label">三张 · 过去/现在/未来</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="leno-question-section" style="margin-bottom:10px;">
+                    <div class="leno-section-label" style="font-size:12px;font-weight:600;margin-bottom:6px;"><i class="fas fa-feather-alt"></i> 心中默念的问题（可选）</div>
+                    <input type="text" id="quick-divi-question" placeholder="例如：TA此刻的心意、未来的发展..." style="width:100%;padding:8px 10px;border:1px solid var(--border-color);border-radius:8px;font-size:12px;background:var(--primary-bg);color:var(--text-primary);box-sizing:border-box;">
+                </div>
+
+                <button class="modal-btn modal-btn-primary" onclick="window.drawQuickDivination()" style="width:100%;padding:10px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;">
+                    <i class="fas fa-hand-sparkles"></i> 揭开神秘牌阵
+                </button>
+            </div>
+
+            <!-- 牌阵结果呈现区域 -->
+            <div id="quick-divi-result-area" style="display:none;flex:1;overflow-y:auto;padding-right:2px;flex-direction:column;gap:10px;">
+            </div>
+
+            <div class="modal-buttons" style="margin-top:12px;display:flex;justify-content:space-between;">
+                <button class="modal-btn modal-btn-secondary" onclick="hideModal(document.getElementById('quick-divination-modal'))">
+                    关闭
+                </button>
+                <button class="modal-btn modal-btn-secondary" id="quick-divi-redraw-btn" onclick="window.resetQuickDivi()" style="display:none;">
+                    <i class="fas fa-redo-alt"></i> 重新抽牌
+                </button>
+                <button class="modal-btn modal-btn-primary" id="quick-divi-sendchat-btn" onclick="window.sendDiviResultToChat()" style="display:none;">
+                    <i class="fas fa-paper-plane"></i> 分享到聊天
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 塔罗与雷诺曼核心数据与占卜逻辑 -->
+    <script id="quick-divination-script">
+    (function(){
+        let activeTab = 'tarot';
+        let drawCount = 1;
+        let lastResult = null;
+
+        // 经典塔罗大阿尔卡那精选
+        const TAROT_DECK = [
+            { name: "愚者 (The Fool)", keyword: "新的起点 · 纯真", meaning: "象征着抛开过往束缚的自由旅程，怀抱赤子之心迎接未知的无限可能。", icon: "fa-hiking", color: "#3498db" },
+            { name: "魔术师 (The Magician)", keyword: "创造 · 掌握契机", meaning: "拥有将灵感变为现实的所有资源与智慧，主动权牢牢掌握在你自己手中。", icon: "fa-hat-wizard", color: "#9b59b6" },
+            { name: "女祭司 (The High Priestess)", keyword: "直觉 · 静观洞察", meaning: "请倾听内心最隐秘的第六感与梦境低语，答案早已潜藏于你的潜意识之中。", icon: "fa-book-open", color: "#1abc9c" },
+            { name: "女皇 (The Empress)", keyword: "丰盛 · 孕育爱意", meaning: "代表丰沃的情感滋养与生命的温柔喜悦，享受美好而温暖的被爱时刻。", icon: "fa-seedling", color: "#2ecc71" },
+            { name: "皇帝 (The Emperor)", keyword: "稳定 · 责任担当", meaning: "建立坚实清晰的界限与秩序，掌控全局，带来无可动摇的安全感。", icon: "fa-crown", color: "#e67e22" },
+            { name: "教皇 (The Hierophant)", keyword: "指引 · 心灵共振", meaning: "象征信任、精神导师与深刻的心灵纽带，在共同的价值观中找到归宿。", icon: "fa-church", color: "#f39c12" },
+            { name: "恋人 (The Lovers)", keyword: "相惜 · 灵魂契合", meaning: "爱意在彼此眼中交汇，亦是面对内心真实向往时的重要抉择。", icon: "fa-heart", color: "#e74c3c" },
+            { name: "战车 (The Chariot)", keyword: "坚定 · 破浪前行", meaning: "驾驭内心的两极力量，凭借纯粹的意志力克服眼前一切障碍。", icon: "fa-horse-head", color: "#34495e" },
+            { name: "力量 (Strength)", keyword: "柔韧 · 以柔克刚", meaning: "真正的强大源于内心的沉着与慈悲，温柔足以驯服一切躁动不安。", icon: "fa-fist-raised", color: "#d35400" },
+            { name: "隐士 (The Hermit)", keyword: "沉思 · 照亮前路", meaning: "暂时从人群喧闹中退后半步，在独处的宁静中向内探索真实的光芒。", icon: "fa-lightbulb", color: "#7f8c8d" },
+            { name: "命运之轮 (Wheel of Fortune)", keyword: "转机 · 命定契约", meaning: "顺应流转的际遇，新的周期已然启幕，意料之外的惊喜即将来临。", icon: "fa-dharmachakra", color: "#8e44ad" },
+            { name: "星星 (The Star)", keyword: "希望 · 澄澈治愈", meaning: "夜空最明亮的引路星光，带来洗涤心灵的平和力量与美好憧憬。", icon: "fa-star", color: "#f1c40f" },
+            { name: "太阳 (The Sun)", keyword: "热烈 · 满怀欢欣", meaning: "毫无保留的温暖与坦诚，一切阴霾皆散去，拥抱明亮灿烂的幸福。", icon: "fa-sun", color: "#e67e22" },
+            { name: "世界 (The World)", keyword: "圆满 · 旅程完形", meaning: "阶段性的圆满闭环与全新升华，心之所向皆在此刻盛开。", icon: "fa-globe-americas", color: "#27ae60" }
+        ];
+
+        // 经典雷诺曼神谕卡牌精选
+        const LENORMAND_DECK = [
+            { name: "骑士 (Rider)", keyword: "消息 · 迎面奔赴", meaning: "带来即刻的音讯与迅速靠近的步伐，一段新的互动正向你奔来。", icon: "fa-horse", color: "#e67e22" },
+            { name: "四叶草 (Clover)", keyword: "幸运 · 细微之喜", meaning: "不期而遇的微小确幸，如同路边偶拾的花瓣，带来轻松愉悦的心情。", icon: "fa-seedling", color: "#2ecc71" },
+            { name: "船 (Ship)", keyword: "远行 · 渐行渐近", meaning: "跨越距离的心意航向，象征渴望突破空间与距离的长久守望。", icon: "fa-ship", color: "#3498db" },
+            { name: "树 (Tree)", keyword: "扎根 · 岁月绵长", meaning: "稳定而深厚的情感积淀，像枝繁叶茂的古树，经得起漫长时光考验。", icon: "fa-tree", color: "#16a085" },
+            { name: "信件 (Letter)", keyword: "私语 · 纸短情长", meaning: "亲笔书写的心绪或特别的传讯，纸页间藏着未曾当面言明的温柔。", icon: "fa-envelope", color: "#f39c12" },
+            { name: "心 (Heart)", keyword: "纯爱 · 满腔温存", meaning: "最纯粹、不加掩饰的爱慕与深情，是心跳与直觉的第一反应。", icon: "fa-heart", color: "#e74c3c" },
+            { name: "戒指 (Ring)", keyword: "盟约 · 忠贞承诺", meaning: "坚固的连接与誓约，彼此认同的长期承诺，相伴同行的永恒契约。", icon: "fa-ring", color: "#f1c40f" },
+            { name: "太阳 (Sun)", keyword: "光明 · 驱散雾霭", meaning: "耀眼的光芒驱散所有猜忌与迷茫，带来笃定的胜利与温热的安全感。", icon: "fa-sun", color: "#e67e22" },
+            { name: "月亮 (Moon)", keyword: "梦境 · 浪漫遐想", meaning: "夜幕下的深沉思绪与灵魂回响，敏感、细腻且充满诗意的美妙情愫。", icon: "fa-moon", color: "#9b59b6" },
+            { name: "钥匙 (Key)", keyword: "答案 · 关键解法", meaning: "开启心扉或解开谜题的唯一钥匙，必然的启示与命中注定的突破。", icon: "fa-key", color: "#1abc9c" }
+        ];
+
+        window.openTarotLenormandQuickModal = function() {
+            const modal = document.getElementById('quick-divination-modal');
+            if (typeof showModal === 'function') showModal(modal);
+            window.resetQuickDivi();
+        };
+
+        window.switchQuickDiviTab = function(tab) {
+            activeTab = tab;
+            document.getElementById('quick-divi-tab-tarot').classList.toggle('active', tab === 'tarot');
+            document.getElementById('quick-divi-tab-leno').classList.toggle('active', tab === 'lenormand');
+            window.resetQuickDivi();
+        };
+
+        window.setQuickDiviCount = function(cnt) {
+            drawCount = cnt;
+            document.getElementById('quick-count-1-btn').classList.toggle('active', cnt === 1);
+            document.getElementById('quick-count-3-btn').classList.toggle('active', cnt === 3);
+        };
+
+        window.resetQuickDivi = function() {
+            document.getElementById('quick-divi-setup-card').style.display = 'block';
+            const resArea = document.getElementById('quick-divi-result-area');
+            resArea.style.display = 'none';
+            resArea.innerHTML = '';
+            document.getElementById('quick-divi-redraw-btn').style.display = 'none';
+            document.getElementById('quick-divi-sendchat-btn').style.display = 'none';
+        };
+
+        window.drawQuickDivination = function() {
+            const deck = activeTab === 'tarot' ? [...TAROT_DECK] : [...LENORMAND_DECK];
+            const qInput = document.getElementById('quick-divi-question');
+            const question = (qInput && qInput.value.trim()) || "此刻与当下的运势与指引";
+
+            // 洗牌抽选
+            const selected = [];
+            for (let i = 0; i < drawCount; i++) {
+                const idx = Math.floor(Math.random() * deck.length);
+                const card = deck.splice(idx, 1)[0];
+                const isReversed = activeTab === 'tarot' ? Math.random() < 0.35 : false;
+                selected.push({
+                    ...card,
+                    isReversed: isReversed,
+                    posLabel: drawCount === 1 ? '核心启示' : (i === 0 ? '过去 / 根源' : (i === 1 ? '当下 / 焦点' : '未来 / 走向'))
+                });
+            }
+
+            lastResult = {
+                type: activeTab === 'tarot' ? '塔罗牌' : '雷诺曼神谕',
+                question: question,
+                cards: selected
+            };
+
+            // 渲染牌面结果
+            document.getElementById('quick-divi-setup-card').style.display = 'none';
+            const resArea = document.getElementById('quick-divi-result-area');
+            resArea.style.display = 'flex';
+
+            const cardsHtml = selected.map(c => `
+                <div style="background:var(--secondary-bg);border:1px solid var(--border-color);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:flex-start;position:relative;">
+                    <div style="width:50px;height:70px;border-radius:8px;background:linear-gradient(135deg, ${c.color}22, ${c.color}44);border:1.5px solid ${c.color};display:flex;flex-direction:column;align-items:center;justify-content:center;color:${c.color};flex-shrink:0;">
+                        <i class="fas ${c.icon}" style="font-size:22px;${c.isReversed ? 'transform:rotate(180deg);' : ''}"></i>
+                        <span style="font-size:9px;font-weight:700;margin-top:4px;">${c.isReversed ? '逆位' : '正位'}</span>
+                    </div>
+                    <div style="flex:1;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;">
+                            <span style="font-size:11px;color:var(--accent-color);font-weight:600;">[${c.posLabel}]</span>
+                            <span style="font-size:10px;color:var(--text-secondary);background:var(--primary-bg);padding:1px 6px;border-radius:99px;">${c.keyword}</span>
+                        </div>
+                        <div style="font-weight:700;font-size:13px;color:var(--text-primary);margin-bottom:4px;">${c.name} ${c.isReversed ? '(逆位)' : '(正位)'}</div>
+                        <div style="font-size:11.5px;line-height:1.6;color:var(--text-secondary);">${c.meaning}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            resArea.innerHTML = `
+                <div style="font-size:12px;color:var(--text-secondary);background:var(--primary-bg);border-radius:10px;padding:8px 12px;border:1px solid var(--border-color);">
+                    <i class="fas fa-question-circle" style="color:var(--accent-color);margin-right:4px;"></i> 占问：<strong style="color:var(--text-primary);">${question}</strong>
+                </div>
+                ${cardsHtml}
+            `;
+
+            document.getElementById('quick-divi-redraw-btn').style.display = 'inline-block';
+            document.getElementById('quick-divi-sendchat-btn').style.display = 'inline-block';
+        };
+
+        // 将抽牌结果发送到聊天界面
+        window.sendDiviResultToChat = function() {
+            if (!lastResult) return;
+            hideModal(document.getElementById('quick-divination-modal'));
+
+            const cardLines = lastResult.cards.map(c => 
+                `• ${c.posLabel}：【${c.name} ${c.isReversed ? '逆位' : '正位'}】\n  牌意：${c.keyword}——${c.meaning}`
+            ).join('\n\n');
+
+            const fullText = `🔮 ${lastResult.type}占卜结果：\n问题：${lastResult.question}\n\n${cardLines}`;
+
+            if (typeof addMessage === 'function') {
+                addMessage({
+                    id: Date.now(),
+                    sender: 'user',
+                    text: fullText,
+                    timestamp: new Date(),
+                    status: 'sent',
+                    favorited: false,
+                    note: null,
+                    type: 'normal'
+                });
+            }
+        };
+    })();
+    </script>
+
+
+    
+    <!-- == 极简清透毛玻璃·网易云随心音乐系统（支持一键过滤VIP与短音频、歌单全量解析、全屏随心拖拽、逐字歌词） == -->
+    <div id="wy-float-player" style="position:fixed;bottom:100px;right:18px;z-index:9999;user-select:none;touch-action:none;">
+        
+        <!-- 形态 1：极简小悬浮球 (收起模式，尺寸44px，微光声波，按住可全屏任意拖拽) -->
+        <div id="wy-ball" onclick="window.toggleWyPlayerMode()" title="网易云音乐" style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.75);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1.2px solid rgba(255,255,255,0.65);box-shadow:0 8px 24px rgba(110,125,150,0.18), 0 2px 4px rgba(255,255,255,0.8) inset;display:flex;align-items:center;justify-content:center;cursor:move;position:relative;transition:all 0.25s ease;">
+            <i class="fas fa-compact-disc" id="wy-ball-icon" style="color:var(--accent-color, #708090);font-size:18px;transition:transform 0.5s linear;"></i>
+            <span id="wy-ball-pulse" style="display:none;position:absolute;inset:-3px;border-radius:50%;border:1.5px solid var(--accent-color);opacity:0.6;animation:wyPulse 2s infinite;"></span>
+        </div>
+
+        <!-- 形态 2：展开的高雅清透毛玻璃播放面板 (宽310px，无任何emoji，全矢量线框质感) -->
+        <div id="wy-panel" style="display:none;width:310px;border-radius:20px;background:rgba(255,255,255,0.78);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid rgba(255,255,255,0.65);box-shadow:0 16px 40px rgba(80,95,120,0.18), 0 2px 6px rgba(255,255,255,0.8) inset;padding:14px;box-sizing:border-box;">
+            
+            <!-- 顶部拖拽把手与微型按键 -->
+            <div id="wy-drag-handle" style="display:flex;align-items:center;justify-content:space-between;cursor:move;padding-bottom:8px;border-bottom:1px dashed rgba(150,165,185,0.3);margin-bottom:10px;">
+                <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--text-primary);">
+                    <i class="fas fa-music" style="color:var(--accent-color);font-size:12px;"></i>
+                    <span id="wy-panel-status">网易云随心听</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <button onclick="window.openNeteaseModal()" title="歌单导入与过滤设置" style="background:none;border:none;cursor:pointer;color:var(--text-secondary);font-size:12px;padding:3px 5px;"><i class="fas fa-sliders-h"></i></button>
+                    <button onclick="window.toggleWyPanelSubView('lrc')" id="wy-btn-view-lrc" title="歌词" style="background:none;border:none;cursor:pointer;color:var(--text-secondary);font-size:12px;padding:3px 5px;"><i class="fas fa-align-center"></i></button>
+                    <button onclick="window.toggleWyPanelSubView('list')" id="wy-btn-view-list" title="歌单列表" style="background:none;border:none;cursor:pointer;color:var(--text-secondary);font-size:12px;padding:3px 5px;"><i class="fas fa-list-ul"></i></button>
+                    <button onclick="window.toggleWyPlayerMode()" title="缩小为悬浮球" style="background:none;border:none;cursor:pointer;color:var(--text-secondary);font-size:12px;padding:3px 5px;"><i class="fas fa-compress-alt"></i></button>
+                </div>
+            </div>
+
+            <!-- 播放主控视图 -->
+            <div id="wy-view-player">
+                <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;">
+                    <div style="width:50px;height:50px;border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,0.08);background:var(--secondary-bg);flex-shrink:0;">
+                        <img id="wy-track-cover" src="https://p2.music.126.net/0SUEG8yDACfx0Bw2MYFv4Q==/109951170048519512.jpg" style="width:100%;height:100%;object-fit:cover;">
+                    </div>
+                    <div style="flex:1;overflow:hidden;">
+                        <div id="wy-track-title" style="font-size:12.5px;font-weight:700;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">未播放歌曲</div>
+                        <div id="wy-track-artist" style="font-size:10.5px;color:var(--text-secondary);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">点击右上角导入歌单</div>
+                    </div>
+                </div>
+
+                <!-- 进度条 -->
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                    <span id="wy-time-cur" style="font-size:10px;color:var(--text-secondary);min-width:30px;">00:00</span>
+                    <input type="range" id="wy-seek-bar" min="0" max="100" value="0" style="flex:1;height:3.5px;accent-color:var(--accent-color);cursor:pointer;" oninput="window.onWySeek(this.value)">
+                    <span id="wy-time-dur" style="font-size:10px;color:var(--text-secondary);min-width:30px;">00:00</span>
+                </div>
+
+                <!-- 极简线条播放按键 -->
+                <div style="display:flex;align-items:center;justify-content:center;gap:16px;">
+                    <button class="modal-btn modal-btn-secondary" onclick="window.wyPlayPrev()" style="width:34px;height:34px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:11px;"><i class="fas fa-backward"></i></button>
+                    <button class="modal-btn modal-btn-primary" id="wy-main-play-btn" onclick="window.wyTogglePlay()" style="width:40px;height:40px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:14px;"><i class="fas fa-play" id="wy-main-play-icon"></i></button>
+                    <button class="modal-btn modal-btn-secondary" onclick="window.wyPlayNext()" style="width:34px;height:34px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:11px;"><i class="fas fa-forward"></i></button>
+                </div>
+            </div>
+
+            <!-- 逐字滚动歌词视图 -->
+            <div id="wy-view-lrc" style="display:none;height:140px;overflow-y:auto;text-align:center;padding:10px 0;scroll-behavior:smooth;">
+                <div id="wy-lrc-container" style="display:flex;flex-direction:column;gap:8px;font-size:11.5px;color:var(--text-secondary);">
+                    <div>暂无歌词</div>
+                </div>
+            </div>
+
+            <!-- 完整歌单曲目列表 -->
+            <div id="wy-view-list" style="display:none;height:145px;overflow-y:auto;padding-right:2px;display:flex;flex-direction:column;gap:5px;">
+            </div>
+        </div>
+    </div>
+
+    <!-- 样式补充 -->
+    <style id="wy-player-refined-styles">
+        @keyframes wyPulse {
+            0% { transform: scale(1); opacity: 0.6; }
+            100% { transform: scale(1.35); opacity: 0; }
+        }
+        .wy-lrc-active {
+            color: var(--accent-color, #708090) !important;
+            font-weight: 700 !important;
+            font-size: 13px !important;
+            transform: scale(1.04);
+            transition: all 0.25s ease;
+        }
+        .wy-song-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 8px;
+            border-radius: 8px;
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            font-size: 11px;
+            color: var(--text-primary);
+        }
+        .wy-song-item:hover, .wy-song-item.active {
+            background: rgba(var(--accent-color-rgb, 120,135,165), 0.12);
+            border-color: var(--accent-color);
+        }
+    </style>
+
+    <!-- 歌单导入、VIP与短音频筛选及歌词互动配置弹窗 -->
+    <div class="modal" id="netease-music-modal">
+        <div class="modal-content" style="max-height:88vh;display:flex;flex-direction:column;padding-bottom:14px;">
+            <div class="modal-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <i class="fas fa-headphones" style="color:var(--accent-color);"></i>
+                    <span>网易云音乐管理</span>
+                </div>
+                <div id="wy-song-count-badge" style="font-size:11px;color:var(--text-secondary);background:var(--secondary-bg);padding:2px 8px;border-radius:99px;border:1px solid var(--border-color);">已导入 0 首</div>
+            </div>
+
+            <!-- 歌单导入卡片 -->
+            <div class="cs-card" style="padding:12px;margin-bottom:10px;">
+                <div style="font-size:11px;color:var(--text-secondary);margin-bottom:8px;line-height:1.4;">
+                    在网易云 App 中打开歌单，点击分享复制链接，或直接提取链接中的歌单 ID 粘贴到下方：
+                </div>
+                <div style="display:flex;gap:6px;margin-bottom:8px;">
+                    <input type="text" id="netease-input-val" placeholder="填入歌单ID (例如: 3778678) 或分享链接" style="flex:1;padding:7px 10px;border:1px solid var(--border-color);border-radius:8px;font-size:12px;background:var(--primary-bg);color:var(--text-primary);outline:none;">
+                    <button class="modal-btn modal-btn-primary" onclick="window.fetchFullNeteasePlaylist()" style="padding:7px 12px;font-size:12px;white-space:nowrap;">
+                        <i class="fas fa-cloud-download-alt"></i> 同步歌单
+                    </button>
+                </div>
+            </div>
+
+            <!-- 过滤与净化规则卡片 -->
+            <div class="cs-card" style="padding:12px;margin-bottom:10px;">
+                <div style="font-size:11.5px;font-weight:600;margin-bottom:8px;color:var(--text-primary);">
+                    <i class="fas fa-filter" style="color:var(--accent-color);margin-right:4px;"></i> 歌曲净化与过滤选项
+                </div>
+                <div class="setting-pill-row" id="filter-vip-toggle" style="margin-bottom:6px;cursor:pointer;" onclick="window.toggleFilterVip()">
+                    <span class="setting-pill-icon"><i class="fas fa-crown"></i></span>
+                    <span class="setting-pill-label">一键剔除 VIP 独占/仅试听歌曲 <span style="font-size:10.5px;color:var(--text-secondary);font-weight:400;">防止只能播放前30秒</span></span>
+                    <div class="setting-pill-switch" id="filter-vip-switch"><div class="setting-pill-knob"></div></div>
+                </div>
+                <div class="setting-pill-row" id="filter-short-toggle" style="cursor:pointer;" onclick="window.toggleFilterShort()">
+                    <span class="setting-pill-icon"><i class="fas fa-cut"></i></span>
+                    <span class="setting-pill-label">自动过滤小于 45 秒片段音频 <span style="font-size:10.5px;color:var(--text-secondary);font-weight:400;">保证听到的都是完整歌曲</span></span>
+                    <div class="setting-pill-switch" id="filter-short-switch"><div class="setting-pill-knob"></div></div>
+                </div>
+            </div>
+
+            <!-- 歌词互动设置 -->
+            <div class="cs-card" style="padding:12px;margin-bottom:10px;">
+                <div class="setting-pill-row" id="lyric-send-toggle" style="margin-bottom:8px;cursor:pointer;" onclick="window.toggleLyricSendEnabled()">
+                    <span class="setting-pill-icon"><i class="fas fa-quote-left" style="color:var(--accent-color);"></i></span>
+                    <span class="setting-pill-label">歌词心声互动 <span style="font-size:11px;color:var(--text-secondary);font-weight:400;">听歌时梦角随机提取一句发入聊天</span></span>
+                    <div class="setting-pill-switch" id="lyric-send-switch"><div class="setting-pill-knob"></div></div>
+                </div>
+                <div class="cs-slider-row" style="padding:5px 0;">
+                    <span class="cs-slider-label" style="min-width:70px;">触发几率</span>
+                    <input type="range" min="10" max="100" step="5" value="50" class="font-size-slider" id="lyric-send-chance" oninput="window.updateLyricChance(this.value)">
+                    <span class="cs-slider-val" id="lyric-chance-val">50%</span>
+                </div>
+            </div>
+
+            <div class="modal-buttons" style="margin-top:12px;display:flex;justify-content:space-between;">
+                <button class="modal-btn modal-btn-secondary" onclick="hideModal(document.getElementById('netease-music-modal'))">关闭</button>
+                <button class="modal-btn modal-btn-primary" onclick="hideModal(document.getElementById('netease-music-modal'))">完成</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 驱动逻辑 -->
+    <script id="netease-driver-script">
+    (function(){
+        let fullPlaylist = [];
+        let rawSongsCache = [];
+        let currentIndex = 0;
+        let isPlaying = false;
+        let parsedLyrics = [];
+        let curSubView = 'player';
+        let currentPlaylistId = localStorage.getItem('NETEASE_SAVED_PLAYLIST_ID') || '3778678';
+        const audio = document.getElementById('audio') || new Audio();
+
+        // 1. 全屏自由平滑拖拽 (触屏 + 鼠标支持)
+        const floatEl = document.getElementById('wy-float-player');
+        let isDragging = false, startX, startY, initLeft, initTop;
+
+        function startDrag(e) {
+            if (e.target.closest('button') || e.target.closest('input')) return;
+            isDragging = true;
+            const p = e.touches ? e.touches[0] : e;
+            startX = p.clientX;
+            startY = p.clientY;
+            const rect = floatEl.getBoundingClientRect();
+            initLeft = rect.left;
+            initTop = rect.top;
+            floatEl.style.right = 'auto';
+            floatEl.style.bottom = 'auto';
+            floatEl.style.left = initLeft + 'px';
+            floatEl.style.top = initTop + 'px';
+            document.addEventListener('mousemove', onDrag);
+            document.addEventListener('touchmove', onDrag, { passive: false });
+            document.addEventListener('mouseup', stopDrag);
+            document.addEventListener('touchend', stopDrag);
+        }
+
+        function onDrag(e) {
+            if (!isDragging) return;
+            if (e.cancelable) e.preventDefault();
+            const p = e.touches ? e.touches[0] : e;
+            const dx = p.clientX - startX;
+            const dy = p.clientY - startY;
+            const maxW = window.innerWidth - floatEl.offsetWidth - 5;
+            const maxH = window.innerHeight - floatEl.offsetHeight - 5;
+            floatEl.style.left = Math.max(5, Math.min(maxW, initLeft + dx)) + 'px';
+            floatEl.style.top = Math.max(5, Math.min(maxH, initTop + dy)) + 'px';
+        }
+
+        function stopDrag() {
+            isDragging = false;
+            document.removeEventListener('mousemove', onDrag);
+            document.removeEventListener('touchmove', onDrag);
+            document.removeEventListener('mouseup', stopDrag);
+            document.removeEventListener('touchend', stopDrag);
+        }
+
+        document.getElementById('wy-ball').addEventListener('mousedown', startDrag);
+        document.getElementById('wy-ball').addEventListener('touchstart', startDrag);
+        document.getElementById('wy-drag-handle').addEventListener('mousedown', startDrag);
+        document.getElementById('wy-drag-handle').addEventListener('touchstart', startDrag);
+
+        // 2. 悬浮球 / 面板 切换
+        window.toggleWyPlayerMode = function() {
+            if (isDragging) return;
+            const ball = document.getElementById('wy-ball');
+            const panel = document.getElementById('wy-panel');
+            if (ball.style.display !== 'none') {
+                ball.style.display = 'none';
+                panel.style.display = 'block';
+            } else {
+                panel.style.display = 'none';
+                ball.style.display = 'flex';
+            }
+        };
+
+        window.toggleWyPanelSubView = function(view) {
+            const pView = document.getElementById('wy-view-player');
+            const lView = document.getElementById('wy-view-lrc');
+            const listView = document.getElementById('wy-view-list');
+            if (curSubView === view) {
+                curSubView = 'player';
+                pView.style.display = 'block';
+                lView.style.display = 'none';
+                listView.style.display = 'none';
+            } else {
+                curSubView = view;
+                pView.style.display = 'block';
+                lView.style.display = view === 'lrc' ? 'block' : 'none';
+                listView.style.display = view === 'list' ? 'flex' : 'none';
+            }
+        };
+
+        // 3. 打开设置面板
+        window.openNeteaseModal = function() {
+            const modal = document.getElementById('netease-music-modal');
+            if (typeof showModal === 'function') showModal(modal);
+            const inp = document.getElementById('netease-input-val');
+            if (inp) inp.value = currentPlaylistId;
+            
+            const filterVip = localStorage.getItem('WY_FILTER_VIP') !== 'false';
+            const filterShort = localStorage.getItem('WY_FILTER_SHORT') !== 'false';
+            document.getElementById('filter-vip-switch').parentElement.classList.toggle('active', filterVip);
+            document.getElementById('filter-short-switch').parentElement.classList.toggle('active', filterShort);
+
+            const isEnabled = localStorage.getItem('DREAM_LYRIC_SEND_ENABLED') === 'true';
+            const sw = document.getElementById('lyric-send-switch');
+            if (sw) sw.parentElement.classList.toggle('active', isEnabled);
+        };
+
+        window.toggleFilterVip = function() {
+            const cur = localStorage.getItem('WY_FILTER_VIP') !== 'false';
+            localStorage.setItem('WY_FILTER_VIP', (!cur).toString());
+            document.getElementById('filter-vip-switch').parentElement.classList.toggle('active', !cur);
+            applyFilterToCachedSongs();
+        };
+
+        window.toggleFilterShort = function() {
+            const cur = localStorage.getItem('WY_FILTER_SHORT') !== 'false';
+            localStorage.setItem('WY_FILTER_SHORT', (!cur).toString());
+            document.getElementById('filter-short-switch').parentElement.classList.toggle('active', !cur);
+            applyFilterToCachedSongs();
+        };
+
+        function applyFilterToCachedSongs() {
+            if (!rawSongsCache || rawSongsCache.length === 0) return;
+            const filterVip = localStorage.getItem('WY_FILTER_VIP') !== 'false';
+            const filterShort = localStorage.getItem('WY_FILTER_SHORT') !== 'false';
+
+            fullPlaylist = rawSongsCache.filter(s => {
+                // 如果开启过滤短音频
+                if (filterShort && s.dt && s.dt < 45000) return false;
+                // 如果开启过滤 VIP（收费类型 fee=1 或 fee=8 为VIP独占，fee=0 为免费可听）
+                if (filterVip && (s.fee === 1 || s.fee === 4 || s.fee === 8)) {
+                    // 如果该单曲标记为只有试听，排除
+                    return false;
+                }
+                return true;
+            });
+
+            // 如果全部被过滤，兜底保留原始歌曲以防空列表
+            if (fullPlaylist.length === 0) fullPlaylist = [...rawSongsCache];
+
+            renderSongListView();
+            const badge = document.getElementById('wy-song-count-badge');
+            if (badge) badge.textContent = `已净化导入 ${fullPlaylist.length} 首`;
+            if (typeof showNotification === 'function') showNotification(`已为您筛选并保留 ${fullPlaylist.length} 首完整可听歌曲`, 'info');
+        }
+
+        // 4. 全量解析网易云歌单
+        window.fetchFullNeteasePlaylist = async function() {
+            const inp = document.getElementById('netease-input-val');
+            let raw = (inp && inp.value.trim()) || currentPlaylistId;
+            const idMatch = raw.match(/id=(\d+)/) || raw.match(/playlist\/(\d+)/) || raw.match(/(\d{5,12})/);
+            const pid = idMatch ? idMatch[1] : raw;
+            currentPlaylistId = pid;
+            localStorage.setItem('NETEASE_SAVED_PLAYLIST_ID', pid);
+
+            if (typeof showNotification === 'function') showNotification('正在连接网易云云端解析曲目...', 'info', 3000);
+
+            try {
+                // 优先通过官方全量接口拉取详细信息（包含歌曲时长 dt 与 fee 权限字段）
+                let songs = [];
+                try {
+                    const res = await fetch(`https://music.163.com/api/v6/playlist/detail?id=${pid}`);
+                    const data = await res.json();
+                    if (data && data.playlist && Array.isArray(data.playlist.tracks)) {
+                        songs = data.playlist.tracks.map(t => ({
+                            id: t.id,
+                            title: t.name,
+                            artist: (t.ar && t.ar.map(a => a.name).join('/')) || '网易云音乐',
+                            cover: (t.al && t.al.picUrl) || null,
+                            fee: t.fee,
+                            dt: t.dt
+                        }));
+                    }
+                } catch(e) {}
+
+                // 若官方接口因跨域被限制，使用高可用加速接口
+                if (!songs || songs.length === 0) {
+                    const fallbackRes = await fetch(`https://api.injahow.cn/meting/?type=playlist&id=${pid}`);
+                    const fallbackData = await fallbackRes.json();
+                    songs = fallbackData.map(t => ({
+                        id: t.id,
+                        title: t.name,
+                        artist: t.artist,
+                        cover: t.pic,
+                        url: t.url,
+                        lrc: t.lrc
+                    }));
+                }
+
+                if (!songs || songs.length === 0) throw new Error('歌单为空或私密');
+
+                rawSongsCache = songs;
+                applyFilterToCachedSongs();
+
+                hideModal(document.getElementById('netease-music-modal'));
+                if (typeof showNotification === 'function') showNotification(`成功载入歌单！已自动完成 VIP 试听与短片段过滤`, 'success');
+                window.wyPlayTrack(0);
+            } catch(e) {
+                if (typeof showNotification === 'function') showNotification('歌单解析失败，请确认歌单ID是否为公开歌单', 'error');
+            }
+        };
+
+        function renderSongListView() {
+            const listEl = document.getElementById('wy-view-list');
+            if (!listEl) return;
+            listEl.innerHTML = fullPlaylist.map((s, idx) => `
+                <div class="wy-song-item ${idx === currentIndex ? 'active' : ''}" onclick="window.wyPlayTrack(${idx})">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${idx+1}. ${s.title}</span>
+                    <span style="font-size:10px;color:var(--text-secondary);margin-left:6px;">${s.artist}</span>
+                </div>
+            `).join('');
+        }
+
+        // 5. 播放与智能短音频跳过
+        window.wyPlayTrack = async function(idx) {
+            if (!fullPlaylist || fullPlaylist.length === 0) return;
+            if (idx < 0) idx = fullPlaylist.length - 1;
+            if (idx >= fullPlaylist.length) idx = 0;
+            currentIndex = idx;
+            const track = fullPlaylist[idx];
+
+            document.getElementById('wy-track-title').textContent = track.title;
+            document.getElementById('wy-track-artist').textContent = track.artist;
+            if (track.cover) document.getElementById('wy-track-cover').src = track.cover;
+            document.getElementById('wy-panel-status').textContent = track.title;
+            renderSongListView();
+
+            // 多路备选直链通道
+            const sources = [
+                track.url,
+                `https://api.injahow.cn/meting/?server=netease&type=url&id=${track.id}`,
+                `https://music.163.com/song/media/outer/url?id=${track.id}.mp3`
+            ];
+
+            let success = false;
+            for (let src of sources) {
+                if (!src) continue;
+                try {
+                    audio.src = src;
+                    await audio.play();
+                    success = true;
+                    isPlaying = true;
+                    updatePlayStateUI(true);
+                    break;
+                } catch(e) {
+                    continue;
+                }
+            }
+
+            if (!success) {
+                // 如果单曲受限，自动尝试下一首，绝不卡住
+                setTimeout(() => window.wyPlayNext(), 1200);
+            }
+
+            loadLyricsForTrack(track);
+        };
+
+        window.wyTogglePlay = function() {
+            if (audio.paused) {
+                audio.play();
+                isPlaying = true;
+                updatePlayStateUI(true);
+            } else {
+                audio.pause();
+                isPlaying = false;
+                updatePlayStateUI(false);
+            }
+        };
+
+        window.wyPlayNext = function() {
+            window.wyPlayTrack(currentIndex + 1);
+        };
+
+        window.wyPlayPrev = function() {
+            window.wyPlayTrack(currentIndex - 1);
+        };
+
+        function updatePlayStateUI(playing) {
+            const icon = document.getElementById('wy-main-play-icon');
+            const pulse = document.getElementById('wy-ball-pulse');
+            const disc = document.getElementById('wy-ball-icon');
+            if (icon) icon.className = playing ? 'fas fa-pause' : 'fas fa-play';
+            if (pulse) pulse.style.display = playing ? 'block' : 'none';
+            if (disc) disc.style.animation = playing ? 'wySpin 6s linear infinite' : 'none';
+        }
+
+        // 6. 进度条联动与 30秒试听即时跳过检测
+        function fmtTime(sec) {
+            if (!sec || isNaN(sec)) return '00:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+        }
+
+        audio.addEventListener('loadedmetadata', () => {
+            const filterShort = localStorage.getItem('WY_FILTER_SHORT') !== 'false';
+            // 如果音频元数据加载后发现总时长小于 45 秒（典型 VIP 试听片段），且开启了过滤，自动无缝跳往下一首
+            if (filterShort && audio.duration && audio.duration < 45 && fullPlaylist.length > 1) {
+                window.wyPlayNext();
+            }
+        });
+
+        audio.addEventListener('timeupdate', () => {
+            if (!audio.duration) return;
+            const cur = audio.currentTime;
+            const dur = audio.duration;
+            document.getElementById('wy-time-cur').textContent = fmtTime(cur);
+            document.getElementById('wy-time-dur').textContent = fmtTime(dur);
+            document.getElementById('wy-seek-bar').value = (cur / dur) * 100;
+            updateLrcHighlight(cur);
+        });
+
+        audio.addEventListener('ended', () => {
+            window.wyPlayNext();
+        });
+
+        window.onWySeek = function(val) {
+            if (audio.duration) {
+                audio.currentTime = (val / 100) * audio.duration;
+            }
+        };
+
+        // 7. 歌词抓取与动态高亮
+        async function loadLyricsForTrack(track) {
+            const container = document.getElementById('wy-lrc-container');
+            container.innerHTML = '<div>歌词加载中...</div>';
+            parsedLyrics = [];
+            try {
+                let lrcSrc = track.lrc || `https://api.injahow.cn/meting/?server=netease&type=lrc&id=${track.id}`;
+                const res = await fetch(lrcSrc);
+                const text = await res.text();
+                text.split('\n').forEach(line => {
+                    const m = line.match(/\[(\d+):(\d+(\.\d+)?)\](.*)/);
+                    if (m) {
+                        const time = parseInt(m[1]) * 60 + parseFloat(m[2]);
+                        const txt = m[4].trim();
+                        if (txt) parsedLyrics.push({ time, text: txt });
+                    }
+                });
+                if (parsedLyrics.length === 0) throw new Error();
+                container.innerHTML = parsedLyrics.map((l, i) => `<div id="wy-lrc-line-${i}">${l.text}</div>`).join('');
+
+                // 梦角提取一句歌词发消息
+                triggerLyricMindShare(track, parsedLyrics);
+            } catch(e) {
+                container.innerHTML = '<div>纯音乐，暂无歌词</div>';
+            }
+        }
+
+        function updateLrcHighlight(curTime) {
+            if (!parsedLyrics.length) return;
+            let activeIdx = -1;
+            for (let i = 0; i < parsedLyrics.length; i++) {
+                if (curTime >= parsedLyrics[i].time) activeIdx = i;
+                else break;
+            }
+            if (activeIdx !== -1) {
+                document.querySelectorAll('#wy-lrc-container div').forEach(d => d.classList.remove('wy-lrc-active'));
+                const curLine = document.getElementById('wy-lrc-line-' + activeIdx);
+                if (curLine) {
+                    curLine.classList.add('wy-lrc-active');
+                    const view = document.getElementById('wy-view-lrc');
+                    if (view && curSubView === 'lrc') {
+                        view.scrollTop = curLine.offsetTop - view.offsetTop - 55;
+                    }
+                }
+            }
+        }
+
+        // 8. 梦角歌词心声互动
+        window.toggleLyricSendEnabled = function() {
+            const cur = localStorage.getItem('DREAM_LYRIC_SEND_ENABLED') === 'true';
+            localStorage.setItem('DREAM_LYRIC_SEND_ENABLED', (!cur).toString());
+            const sw = document.getElementById('lyric-send-switch');
+            if (sw) sw.parentElement.classList.toggle('active', !cur);
+            if (typeof showNotification === 'function') showNotification(`歌词心声互动已${!cur ? '开启' : '关闭'}`, 'success');
+        };
+
+        window.updateLyricChance = function(val) {
+            localStorage.setItem('DREAM_LYRIC_SEND_CHANCE', val);
+            const valEl = document.getElementById('lyric-chance-val');
+            if (valEl) valEl.textContent = val + '%';
+        };
+
+        function triggerLyricMindShare(track, lyrics) {
+            const isEnabled = localStorage.getItem('DREAM_LYRIC_SEND_ENABLED') === 'true';
+            if (!isEnabled) return;
+            const chance = parseInt(localStorage.getItem('DREAM_LYRIC_SEND_CHANCE') || '50', 10) / 100;
+            if (Math.random() > chance) return;
+
+            const validLines = lyrics.filter(l => l.text.length > 3 && l.text.length < 30 && !l.text.includes('作词') && !l.text.includes('作曲'));
+            if (!validLines.length) return;
+            const pick = validLines[Math.floor(Math.random() * validLines.length)];
+
+            setTimeout(() => {
+                const partner = (window.settings && window.settings.partnerName) || '对方';
+                const msgText = `🎵「${pick.text}」\n—— 听到《${track.title}》这句时，突然很想你`;
+                if (typeof addMessage === 'function') {
+                    addMessage({
+                        id: Date.now(),
+                        sender: partner,
+                        text: msgText,
+                        timestamp: new Date(),
+                        status: 'received',
+                        favorited: false,
+                        note: null,
+                        type: 'normal'
+                    });
+                    if (typeof playSound === 'function') playSound('message');
+                }
+            }, 5000 + Math.random() * 4000);
+        }
+
+        // 自动初始化默认歌单
+        setTimeout(() => {
+            window.fetchFullNeteasePlaylist();
+        }, 1200);
+    })();
+    </script>
+
+
+
+
+
+
 </body>
 </html>
